@@ -1,0 +1,28 @@
+[
+  {
+    "model": "clinics.clinic",
+    "pk": 1,
+    "fields": {
+      "name": "Primary Health Centre (PHC) - Sample",
+      "clinic_type": "phc",
+      "latitude": 12.9716,
+      "longitude": 77.5946,
+      "address": "Main Road, Rural Health Block",
+      "phone": "104",
+      "is_verified_phc": true
+    }
+  },
+  {
+    "model": "clinics.clinic",
+    "pk": 2,
+    "fields": {
+      "name": "Community Health Centre (CHC) - Sample",
+      "clinic_type": "hospital",
+      "latitude": 12.985,
+      "longitude": 77.61,
+      "address": "Taluk Hospital Road",
+      "phone": "108",
+      "is_verified_phc": true
+    }
+  }
+]

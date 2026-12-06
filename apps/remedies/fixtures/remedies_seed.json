@@ -1,0 +1,62 @@
+[
+  {
+    "model": "remedies.remedy",
+    "pk": 1,
+    "fields": {
+      "problem": "Cough (Mild)",
+      "symptoms": "Dry or wet cough without fast breathing or chest pain.",
+      "ingredients": "Warm water, breast milk (for babies), half teaspoon honey (ONLY for children over 1 year), tulsi leaves.",
+      "remedy_steps": "1. Give plenty of warm water or breast milk.\n2. Keep the child's head slightly raised while resting.\n3. For children OVER 1 year old, half a teaspoon of honey with warm water can soothe the throat.\n4. Keep away from smoke and dust.",
+      "see_doctor_if": "Child is breathing fast or chest pulls in when breathing; lips or tongue look blue; cough lasts more than 2 weeks; child cannot drink or breastfeed; baby is under 3 months old.",
+      "age_warning": "NEVER give honey to a baby under 1 year old. It can cause serious illness."
+    }
+  },
+  {
+    "model": "remedies.remedy",
+    "pk": 2,
+    "fields": {
+      "problem": "Cold & Blocked Nose",
+      "symptoms": "Runny or stuffy nose, sneezing, mild tiredness.",
+      "ingredients": "Clean saline nose drops (salt + boiled cooled water), warm liquids.",
+      "remedy_steps": "1. Put 1–2 drops of clean saline water in each nostril before feeding or sleeping.\n2. Gently wipe the nose with a soft wet cloth.\n3. Give warm soup, dal water, or breast milk.\n4. Sit with the child in a steamy bathroom for 5 minutes (never put child near boiling water).",
+      "see_doctor_if": "Child has trouble breathing; high fever; ear pain or fluid from ear; baby under 3 months refuses to feed.",
+      "age_warning": "Do NOT use adult nasal sprays, camphor, or strong balms on babies under 2 years."
+    }
+  },
+  {
+    "model": "remedies.remedy",
+    "pk": 3,
+    "fields": {
+      "problem": "Mild Fever",
+      "symptoms": "Warm forehead or body (above 37.5°C / 99.5°F), crankiness.",
+      "ingredients": "Lukewarm water, soft cotton cloth, plenty of fluids.",
+      "remedy_steps": "1. Dress the child in light, loose cotton clothes.\n2. Wipe forehead, arms, and legs with a cloth dipped in lukewarm (not cold) water.\n3. Give frequent sips of water, ORS, or breast milk.\n4. Ask a doctor or PHC nurse for the right paracetamol dose by weight.",
+      "see_doctor_if": "Baby is UNDER 3 MONTHS old with any fever; fever lasts more than 2 days; child has fits (seizures), stiff neck, rash, or is very sleepy and hard to wake.",
+      "age_warning": "Fever in any infant under 3 months old needs a doctor IMMEDIATELY."
+    }
+  },
+  {
+    "model": "remedies.remedy",
+    "pk": 4,
+    "fields": {
+      "problem": "Diarrhoea (Loose Motions)",
+      "symptoms": "3 or more watery stools in a day, thirst.",
+      "ingredients": "ORS packet (from PHC/Anganwadi) and 1 litre clean boiled cooled water.",
+      "remedy_steps": "1. Mix 1 full ORS packet in 1 litre of clean boiled and cooled water (use within 24 hours).\n2. Give small sips of ORS after every loose stool.\n3. Continue breastfeeding and soft foods like khichdi, curd rice, and mashed banana.\n4. Wash hands with soap after cleaning the child.",
+      "see_doctor_if": "Blood in stool; child refuses to drink or vomits everything; dry mouth, sunken eyes, crying without tears, or no urine for 6+ hours.",
+      "age_warning": "Do NOT stop breastfeeding or food. Never give anti-diarrhoea medicines without a doctor."
+    }
+  },
+  {
+    "model": "remedies.remedy",
+    "pk": 5,
+    "fields": {
+      "problem": "Mild Stomach Ache / Gas",
+      "symptoms": "Baby pulling legs up, bloated tummy, passing gas.",
+      "ingredients": "Warm hands, clean cloth.",
+      "remedy_steps": "1. Gently rub the baby's tummy in a clockwise circle.\n2. Move the baby's legs slowly like riding a bicycle.\n3. Burp the baby after every feed by holding upright on your shoulder.",
+      "see_doctor_if": "Hard or swollen belly; green or blood-stained vomiting; severe crying for hours; fever with stomach pain.",
+      "age_warning": "Do NOT give gripe water or herbal drops to babies under 6 months without a doctor's advice."
+    }
+  }
+]

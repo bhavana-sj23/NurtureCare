@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ remedy.problem }} - NurtureCare{% endblock %}
+
+{% block content %}
+<section class="space-y-4">
+  <div class="flex items-center justify-between gap-2">
+    <h1 class="text-xl font-extrabold text-[#1C2421]">{{ remedy.problem }}</h1>
+    <a href="{% url 'remedies:list' %}" class="rounded-lg bg-[#EFECE4] px-3 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+      {% trans "All" %}
+    </a>
+  </div>
+
+  <!-- Prominent Red Danger Box -->
+  <div class="rounded-2xl bg-[#B91C1C] text-white p-4 space-y-2 border border-[#991B1B]">
+    <h2 class="text-base font-extrabold flex items-center gap-2">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+      <span>{% trans "See a doctor immediately if..." %}</span>
+    </h2>
+    <p class="text-xs sm:text-sm font-medium leading-relaxed">{{ remedy.see_doctor_if }}</p>
+    <a href="tel:108"
+       class="inline-block mt-1 rounded-lg bg-white text-[#991B1B] font-extrabold text-xs px-3.5 py-2">
+      {% trans "Call 108 Ambulance" %}
+    </a>
+  </div>
+
+  {% if remedy.age_warning %}
+    <div class="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-amber-950">
+      <p class="font-extrabold text-xs uppercase tracking-wide">{% trans "Age Safety Rule" %}</p>
+      <p class="text-xs mt-1 font-semibold">{{ remedy.age_warning }}</p>
+    </div>
+  {% endif %}
+
+  <div class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-3">
+    <h2 class="text-sm font-extrabold text-[#1C2421]">{% trans "Common Signs" %}</h2>
+    <p class="text-xs text-stone-700 leading-relaxed">{{ remedy.symptoms }}</p>
+
+    <h2 class="text-sm font-extrabold text-[#1C2421] pt-1">{% trans "What You Need" %}</h2>
+    <p class="text-xs text-stone-700 leading-relaxed">{{ remedy.ingredients }}</p>
+
+    <h2 class="text-sm font-extrabold text-[#1C2421] pt-1">{% trans "Safe Home Steps" %}</h2>
+    <div class="text-xs text-stone-800 whitespace-pre-line leading-relaxed">{{ remedy.remedy_steps }}</div>
+  </div>
+</section>
+{% endblock %}

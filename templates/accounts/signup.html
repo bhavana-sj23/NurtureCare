@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Create Account" %} - NurtureCare{% endblock %}
+
+{% block content %}
+<section class="max-w-md mx-auto bg-white rounded-2xl p-6 border border-[#E5E0D5] space-y-5">
+  <div class="space-y-1">
+    <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "Create Parent Account" %}</h1>
+    <p class="text-xs text-stone-600">{% trans "Only your email and password are needed." %}</p>
+  </div>
+
+  <form method="post" class="space-y-4" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      <div class="space-y-1.5">
+        <label for="{{ field.id_for_label }}" class="block text-sm font-bold text-[#1C2421]">
+          {{ field.label }}
+        </label>
+        {{ field }}
+        {% if field.errors %}
+          <p class="text-xs font-medium text-red-600">{{ field.errors|striptags }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <button type="submit"
+            class="w-full rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-base py-3.5">
+      {% trans "Sign Up" %}
+    </button>
+  </form>
+
+  <p class="text-center text-sm text-stone-700">
+    {% trans "Already have an account?" %}
+    <a href="{% url 'accounts:login' %}" class="font-bold text-[#0F5C4D] underline">
+      {% trans "Log In" %}
+    </a>
+  </p>
+</section>
+{% endblock %}

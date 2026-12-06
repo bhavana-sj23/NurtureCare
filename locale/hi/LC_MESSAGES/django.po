@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hi\n"
+
+msgid "Home"
+msgstr "होम"
+
+msgid "Vaccines"
+msgstr "टीके"
+
+msgid "Food"
+msgstr "भोजन"
+
+msgid "Clinics"
+msgstr "क्लिनिक"
+
+msgid "Remedies"
+msgstr "घरेलू उपाय"
+
+msgid "Listen"
+msgstr "सुनें"
+
+msgid "Create Parent Account"
+msgstr "अभिभावक खाता बनाएँ"
+
+msgid "Log In"
+msgstr "लॉग इन करें"
+
+msgid "Log Out"
+msgstr "लॉग आउट"
+
+msgid "My Children"
+msgstr "मेरे बच्चे"
+
+msgid "Add a Child"
+msgstr "बच्चा जोड़ें"
+
+msgid "Vaccine Tracker"
+msgstr "टीका ट्रैकर"
+
+msgid "Child Food Guide"
+msgstr "बच्चों का भोजन गाइड"
+
+msgid "Nearest Clinics & PHCs"
+msgstr "नज़दीकी क्लिनिक और पीएचसी"
+
+msgid "Safe Home Care"
+msgstr "सुरक्षित घरेलू देखभाल"
+
+msgid "See a doctor immediately if..."
+msgstr "तुरंत डॉक्टर को दिखाएँ यदि..."
+
+msgid "Call 108 Ambulance"
+msgstr "108 एम्बुलेंस को कॉल करें"
+
+msgid "Growth Tracker"
+msgstr "विकास ट्रैकर"

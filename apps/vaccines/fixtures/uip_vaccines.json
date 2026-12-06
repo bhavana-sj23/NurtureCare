@@ -1,0 +1,255 @@
+[
+  {
+    "model": "vaccines.vaccine",
+    "pk": 1,
+    "fields": {
+      "name": "BCG",
+      "age_in_weeks": 0,
+      "doses": "1 dose",
+      "price": "Free at government centres",
+      "info": "Protects against severe tuberculosis (TB). Given soon after birth."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 2,
+    "fields": {
+      "name": "OPV-0 (Oral Polio)",
+      "age_in_weeks": 0,
+      "doses": "Birth dose",
+      "price": "Free at government centres",
+      "info": "Polio drops given at birth to protect against polio."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 3,
+    "fields": {
+      "name": "Hepatitis B (Birth Dose)",
+      "age_in_weeks": 0,
+      "doses": "Birth dose",
+      "price": "Free at government centres",
+      "info": "Protects the baby's liver from Hepatitis B infection."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 4,
+    "fields": {
+      "name": "OPV-1 (Oral Polio)",
+      "age_in_weeks": 6,
+      "doses": "Dose 1 of 3",
+      "price": "Free at government centres",
+      "info": "Polio drops given at 6 weeks."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 5,
+    "fields": {
+      "name": "Pentavalent-1",
+      "age_in_weeks": 6,
+      "doses": "Dose 1 of 3",
+      "price": "Free at government centres",
+      "info": "Protects against 5 diseases: Diphtheria, Pertussis, Tetanus, Hepatitis B, and Hib."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 6,
+    "fields": {
+      "name": "Rotavirus-1",
+      "age_in_weeks": 6,
+      "doses": "Dose 1 of 3",
+      "price": "Free at government centres",
+      "info": "Oral drops that prevent severe diarrhoea in babies."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 7,
+    "fields": {
+      "name": "fIPV-1 (Inactivated Polio)",
+      "age_in_weeks": 6,
+      "doses": "Dose 1 of 2",
+      "price": "Free at government centres",
+      "info": "Injectable polio protection given in the skin."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 8,
+    "fields": {
+      "name": "PCV-1 (Pneumococcal)",
+      "age_in_weeks": 6,
+      "doses": "Dose 1 of 2",
+      "price": "Free at government centres",
+      "info": "Protects against pneumonia and brain fever."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 9,
+    "fields": {
+      "name": "OPV-2 (Oral Polio)",
+      "age_in_weeks": 10,
+      "doses": "Dose 2 of 3",
+      "price": "Free at government centres",
+      "info": "Second dose of polio drops at 10 weeks."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 10,
+    "fields": {
+      "name": "Pentavalent-2",
+      "age_in_weeks": 10,
+      "doses": "Dose 2 of 3",
+      "price": "Free at government centres",
+      "info": "Second dose protecting against 5 serious infections."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 11,
+    "fields": {
+      "name": "Rotavirus-2",
+      "age_in_weeks": 10,
+      "doses": "Dose 2 of 3",
+      "price": "Free at government centres",
+      "info": "Second dose of rotavirus drops against diarrhoea."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 12,
+    "fields": {
+      "name": "OPV-3 (Oral Polio)",
+      "age_in_weeks": 14,
+      "doses": "Dose 3 of 3",
+      "price": "Free at government centres",
+      "info": "Third dose of polio drops at 14 weeks."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 13,
+    "fields": {
+      "name": "Pentavalent-3",
+      "age_in_weeks": 14,
+      "doses": "Dose 3 of 3",
+      "price": "Free at government centres",
+      "info": "Third dose protecting against 5 serious infections."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 14,
+    "fields": {
+      "name": "Rotavirus-3",
+      "age_in_weeks": 14,
+      "doses": "Dose 3 of 3",
+      "price": "Free at government centres",
+      "info": "Third dose of rotavirus drops."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 15,
+    "fields": {
+      "name": "fIPV-2 (Inactivated Polio)",
+      "age_in_weeks": 14,
+      "doses": "Dose 2 of 2",
+      "price": "Free at government centres",
+      "info": "Second injectable polio dose."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 16,
+    "fields": {
+      "name": "PCV-2 (Pneumococcal)",
+      "age_in_weeks": 14,
+      "doses": "Dose 2 of 2",
+      "price": "Free at government centres",
+      "info": "Second pneumonia protection shot."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 17,
+    "fields": {
+      "name": "Measles-Rubella (MR-1)",
+      "age_in_weeks": 39,
+      "doses": "Dose 1 of 2",
+      "price": "Free at government centres",
+      "info": "Protects against measles and rubella at 9 months."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 18,
+    "fields": {
+      "name": "PCV Booster",
+      "age_in_weeks": 39,
+      "doses": "Booster",
+      "price": "Free at government centres",
+      "info": "Booster shot against pneumonia at 9 months."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 19,
+    "fields": {
+      "name": "Vitamin A (Dose 1)",
+      "age_in_weeks": 39,
+      "doses": "Dose 1",
+      "price": "Free at government centres",
+      "info": "Oral drops to protect eyes and boost immunity."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 20,
+    "fields": {
+      "name": "Measles-Rubella (MR-2)",
+      "age_in_weeks": 72,
+      "doses": "Dose 2 of 2",
+      "price": "Free at government centres",
+      "info": "Second measles and rubella shot at 16-24 months."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 21,
+    "fields": {
+      "name": "DPT Booster-1",
+      "age_in_weeks": 72,
+      "doses": "Booster 1",
+      "price": "Free at government centres",
+      "info": "Booster against diphtheria, whooping cough, and tetanus."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 22,
+    "fields": {
+      "name": "OPV Booster",
+      "age_in_weeks": 72,
+      "doses": "Booster",
+      "price": "Free at government centres",
+      "info": "Polio booster drops at 16-24 months."
+    }
+  },
+  {
+    "model": "vaccines.vaccine",
+    "pk": 23,
+    "fields": {
+      "name": "DPT Booster-2",
+      "age_in_weeks": 260,
+      "doses": "Booster 2",
+      "price": "Free at government centres",
+      "info": "School-age booster at 5 years."
+    }
+  }
+]

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Child Food Guide" %} - NurtureCare{% endblock %}
+
+{% block content %}
+<section class="space-y-4">
+  <div class="flex items-center justify-between gap-2">
+    <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "Child Food Guide" %}</h1>
+    <div class="flex gap-2">
+      <a href="{% url 'nutrition:meal_planner' %}"
+         class="rounded-lg bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold text-xs px-3 py-2 border border-[#DED8CA]">
+        {% trans "Meal Planner" %}
+      </a>
+      <a href="{% url 'nutrition:scan' %}"
+         class="rounded-lg bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-xs px-3.5 py-2">
+        {% trans "Scan Food" %}
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+    {% for group in age_groups %}
+      <a href="?age={{ group.code }}"
+         class="rounded-xl py-2.5 px-2 text-center text-xs font-extrabold border {% if selected_group and group.id == selected_group.id %}bg-[#0F5C4D] text-white border-[#0F5C4D]{% else %}bg-white text-[#1C2421] border-[#DED8CA]{% endif %}">
+        {{ group.label }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if selected_group %}
+    <div class="bg-[#E8F3F0] border border-[#C6DFD7] rounded-2xl p-4">
+      <p class="font-extrabold text-[#0F5C4D] text-base">{{ selected_group.label }}</p>
+      <p class="text-xs text-[#1C2421] mt-1 leading-relaxed">{{ selected_group.summary }}</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for cat in categories %}
+        <article class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2">
+          {% if cat.image %}
+            <img src="{{ cat.image.url }}" alt="{{ cat.title }}" class="w-full h-40 object-cover rounded-xl">
+          {% endif %}
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-[#1C2421]">{{ cat.title }}</h2>
+            <span class="rounded-md bg-[#F4F0E8] text-stone-700 text-[11px] font-bold px-2 py-0.5">
+              {{ cat.get_category_type_display }}
+            </span>
+          </div>
+          <p class="text-xs text-stone-800 leading-relaxed">
+            <strong>{% trans "Local foods:" %}</strong> {{ cat.examples }}
+          </p>
+          <p class="text-xs text-[#0F5C4D] bg-[#F4F8F6] rounded-xl p-2.5 border border-[#DCEAE5]">
+            <strong>{% trans "How much:" %}</strong> {{ cat.portion_advice }}
+          </p>
+        </article>
+      {% empty %}
+        <p class="text-xs text-stone-600">{% trans "No food categories added yet." %}</p>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-xs text-stone-600">{% trans "No nutrition guidelines found." %}</p>
+  {% endif %}
+</section>
+{% endblock %}

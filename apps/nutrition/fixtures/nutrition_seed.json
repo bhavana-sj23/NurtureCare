@@ -1,0 +1,211 @@
+[
+  {
+    "model": "nutrition.agegroup",
+    "pk": 1,
+    "fields": {
+      "code": "0-6m",
+      "label": "0–6 months",
+      "min_months": 0,
+      "max_months": 5,
+      "summary": "Only breast milk for the first 6 months. No water, honey, or solid food needed."
+    }
+  },
+  {
+    "model": "nutrition.agegroup",
+    "pk": 2,
+    "fields": {
+      "code": "6-12m",
+      "label": "6–12 months",
+      "min_months": 6,
+      "max_months": 11,
+      "summary": "Continue breast milk and start soft mashed home foods 2–3 times a day. Do not add salt, sugar, or honey."
+    }
+  },
+  {
+    "model": "nutrition.agegroup",
+    "pk": 3,
+    "fields": {
+      "code": "1-3y",
+      "label": "1–3 years",
+      "min_months": 12,
+      "max_months": 35,
+      "summary": "Give 3 small family meals and 2 healthy snacks daily. Include grains, dal, eggs, fruits, and milk."
+    }
+  },
+  {
+    "model": "nutrition.agegroup",
+    "pk": 4,
+    "fields": {
+      "code": "3-5y",
+      "label": "3–5 years",
+      "min_months": 36,
+      "max_months": 60,
+      "summary": "Balanced colourful plate every day with millets, pulses, greens, dairy, and seasonal fruits."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 1,
+    "fields": {
+      "age_group": 1,
+      "category_type": "dairy",
+      "title": "Breast Milk Only",
+      "examples": "Mother's milk on demand, day and night (8–12 times).",
+      "portion_advice": "Feed whenever the baby shows hunger signs. No animal milk or water before 6 months."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 2,
+    "fields": {
+      "age_group": 2,
+      "category_type": "carbs",
+      "title": "Soft Grains & Millets",
+      "examples": "Ragi malt (nachni), soft rice khichdi, suji porridge, jowar porridge.",
+      "portion_advice": "Start with 2–3 teaspoons and slowly increase to half a small katori per meal."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 3,
+    "fields": {
+      "age_group": 2,
+      "category_type": "protein",
+      "title": "Mashed Dal & Eggs",
+      "examples": "Well-cooked moong dal, masoor dal, mashed boiled egg yolk (from 8 months).",
+      "portion_advice": "2–4 tablespoons thick mashed dal daily."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 4,
+    "fields": {
+      "age_group": 2,
+      "category_type": "fruits",
+      "title": "Mashed Fruits",
+      "examples": "Mashed ripe banana, steamed mashed apple, soft papaya.",
+      "portion_advice": "2–3 tablespoons once a day."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 5,
+    "fields": {
+      "age_group": 2,
+      "category_type": "vegetables",
+      "title": "Soft Vegetables",
+      "examples": "Boiled mashed carrot, pumpkin (kaddu), sweet potato, palak puree.",
+      "portion_advice": "2–3 tablespoons mixed into khichdi or served soft."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 6,
+    "fields": {
+      "age_group": 2,
+      "category_type": "fats",
+      "title": "Healthy Fats",
+      "examples": "A few drops of homemade ghee or groundnut oil in khichdi.",
+      "portion_advice": "Half teaspoon per meal for energy and brain growth."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 7,
+    "fields": {
+      "age_group": 3,
+      "category_type": "carbs",
+      "title": "Grains & Millets",
+      "examples": "Ragi mudde/roti, soft chapati, rice, bajra or jowar bhakri, idli, poha.",
+      "portion_advice": "Half to 1 small katori or 1 soft roti per meal."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 8,
+    "fields": {
+      "age_group": 3,
+      "category_type": "protein",
+      "title": "Dal, Eggs & Pulses",
+      "examples": "Toor dal, moong dal, boiled egg, paneer, sprouted moong, groundnut paste.",
+      "portion_advice": "1 small katori dal or 1 egg daily."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 9,
+    "fields": {
+      "age_group": 3,
+      "category_type": "dairy",
+      "title": "Milk & Curd",
+      "examples": "Warm milk, homemade curd (dahi), buttermilk (chaas), paneer.",
+      "portion_advice": "1–2 small cups daily."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 10,
+    "fields": {
+      "age_group": 3,
+      "category_type": "fruits",
+      "title": "Seasonal Fruits",
+      "examples": "Banana, papaya, mango, guava (deseeded), orange.",
+      "portion_advice": "1 small fruit or half katori chopped fruit daily."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 11,
+    "fields": {
+      "age_group": 3,
+      "category_type": "vegetables",
+      "title": "Green & Coloured Vegetables",
+      "examples": "Spinach (palak), drumstick leaves (moringa), carrot, beans, lauki.",
+      "portion_advice": "Half katori cooked vegetables twice a day."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 12,
+    "fields": {
+      "age_group": 4,
+      "category_type": "carbs",
+      "title": "Energy Grains",
+      "examples": "Ragi, jowar, bajra, whole wheat roti, rice, upma, dosa.",
+      "portion_advice": "1–2 rotis or 1 full katori rice/millet per meal."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 13,
+    "fields": {
+      "age_group": 4,
+      "category_type": "protein",
+      "title": "Body-Building Proteins",
+      "examples": "Dal, rajma, chana, eggs, soyabean, peanuts, fish or chicken if eaten.",
+      "portion_advice": "1 katori dal/pulses or 1–2 eggs daily."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 14,
+    "fields": {
+      "age_group": 4,
+      "category_type": "fats",
+      "title": "Healthy Fats & Nuts",
+      "examples": "Ghee on roti, groundnut/sesame chikki, soaked almonds.",
+      "portion_advice": "1–2 teaspoons ghee/oil daily."
+    }
+  },
+  {
+    "model": "nutrition.foodcategory",
+    "pk": 15,
+    "fields": {
+      "age_group": 4,
+      "category_type": "vegetables",
+      "title": "Daily Vegetables",
+      "examples": "Palak, methi, carrots, beetroot, bhindi, pumpkin.",
+      "portion_advice": "1 katori cooked vegetables daily."
+    }
+  }
+]

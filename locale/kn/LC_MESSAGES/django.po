@@ -1,0 +1,58 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: kn\n"
+
+msgid "Home"
+msgstr "ಮುಖಪುಟ"
+
+msgid "Vaccines"
+msgstr "ಲಸಿಕೆಗಳು"
+
+msgid "Food"
+msgstr "ಆಹಾರ"
+
+msgid "Clinics"
+msgstr "ಚಿಕಿತ್ಸಾಲಯಗಳು"
+
+msgid "Remedies"
+msgstr "ಮನೆಮದ್ದು"
+
+msgid "Listen"
+msgstr "ಆಲಿಸಿ"
+
+msgid "Create Parent Account"
+msgstr "ಪೋಷಕರ ಖಾತೆ ರಚಿಸಿ"
+
+msgid "Log In"
+msgstr "ಲಾಗಿನ್"
+
+msgid "Log Out"
+msgstr "ಲಾಗ್ ಔಟ್"
+
+msgid "My Children"
+msgstr "ನನ್ನ ಮಕ್ಕಳು"
+
+msgid "Add a Child"
+msgstr "ಮಗುವನ್ನು ಸೇರಿಸಿ"
+
+msgid "Vaccine Tracker"
+msgstr "ಲಸಿಕೆ ಟ್ರ್ಯಾಕರ್"
+
+msgid "Child Food Guide"
+msgstr "ಮಕ್ಕಳ ಆಹಾರ ಮಾರ್ಗದರ್ಶಿ"
+
+msgid "Nearest Clinics & PHCs"
+msgstr "ಹತ್ತಿರದ ಚಿಕಿತ್ಸಾಲಯಗಳು ಮತ್ತು PHC"
+
+msgid "Safe Home Care"
+msgstr "ಸುರಕ್ಷಿತ ಮನೆ ಆರೈಕೆ"
+
+msgid "See a doctor immediately if..."
+msgstr "ತಕ್ಷಣ ವೈದ್ಯರನ್ನು ಭೇಟಿ ಮಾಡಿ ಒಂದು ವೇಳೆ..."
+
+msgid "Call 108 Ambulance"
+msgstr "108 ಆಂಬ್ಯುಲೆನ್ಸ್ ಕರೆ ಮಾಡಿ"
+
+msgid "Growth Tracker"
+msgstr "ಬೆಳವಣಿಗೆ ಟ್ರ್ಯಾಕರ್"

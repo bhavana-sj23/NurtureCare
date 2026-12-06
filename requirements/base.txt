@@ -1,0 +1,6 @@
+Django>=5.0,<5.2
+python-dotenv>=1.0.1
+psycopg[binary]>=3.1.18
+dj-database-url>=2.1.0
+requests>=2.31.0
+Pillow>=10.3.0

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Health Card" %} - {{ child.name }} - NurtureCare{% endblock %}
+
+{% block extra_head %}
+<style>
+  @media print {
+    header, footer, nav, .no-print {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      padding-bottom: 0 !important;
+    }
+    main {
+      padding: 0 !important;
+      max-width: 100% !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto space-y-5">
+  <!-- Action Bar (hidden when printing) -->
+  <div class="no-print flex flex-wrap items-center justify-between gap-2">
+    <div class="flex gap-2">
+      <a href="{% url 'accounts:dashboard' %}" class="rounded-lg bg-[#EFECE4] px-3 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+        {% trans "Back to Dashboard" %}
+      </a>
+      <a href="{% url 'accounts:child_edit' child.id %}" class="rounded-lg bg-[#EFECE4] px-3 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+        {% trans "Edit Child DOB" %}
+      </a>
+    </div>
+    <button type="button" onclick="window.print()"
+            class="inline-flex items-center gap-2 rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-sm px-4 py-2.5 shadow-xs">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+      <span>{% trans "Print / Save PDF" %}</span>
+    </button>
+  </div>
+
+  <!-- Printable Card -->
+  <div class="bg-white rounded-2xl border border-[#D5CFC2] p-6 space-y-6">
+    <!-- Card Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E5E0D5] pb-4">
+      <div>
+        <p class="text-xs font-extrabold uppercase tracking-wider text-[#0F5C4D]">NurtureCare · {% trans "Child Health Card" %}</p>
+        <h1 class="text-2xl font-extrabold text-[#1C2421] mt-0.5">{{ child.name }}</h1>
+        <p class="text-xs text-stone-600 mt-0.5">
+          {% trans "DOB:" %} {{ child.date_of_birth|date:"d M Y" }} · {{ child.age_display }} · {{ child.get_gender_display }}
+        </p>
+      </div>
+      <div class="text-left sm:text-right text-xs text-stone-600">
+        <p class="font-bold text-[#1C2421]">{% trans "Parent Email" %}</p>
+        <p>{{ request.user.email }}</p>
+      </div>
+    </div>
+
+    <!-- Latest Growth Summary -->
+    <div class="space-y-2">
+      <h2 class="text-xs font-extrabold uppercase tracking-wide text-stone-700">{% trans "Latest Growth Measurement" %}</h2>
+      {% if latest_growth %}
+        <div class="rounded-xl p-4 border {% if latest_status.level == 'green' %}bg-emerald-50 border-emerald-200{% elif latest_status.level == 'yellow' %}bg-amber-50 border-amber-200{% else %}bg-red-50 border-red-200{% endif %} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="font-extrabold text-sm text-[#1C2421]">
+              {{ latest_growth.weight_kg }} kg · {{ latest_growth.height_cm }} cm
+            </p>
+            <p class="text-xs text-stone-700">{{ latest_growth.recorded_date|date:"d M Y" }} — {{ latest_status.label }}</p>
+          </div>
+          <p class="text-xs text-stone-700 sm:max-w-xs">{{ latest_status.message }}</p>
+        </div>
+      {% else %}
+        <p class="text-xs text-stone-600 bg-[#F8F6F1] rounded-xl p-3 border border-[#E5E0D5]">
+          {% trans "No weight or height recorded yet." %}
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- Vaccines Summary -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-wide text-[#0F5C4D]">
+          {% trans "Completed Vaccines" %} ({{ schedule.given|length }})
+        </h2>
+        <div class="rounded-xl bg-[#F4F8F6] border border-[#DCEAE5] p-3.5 space-y-1.5 text-xs">
+          {% for item in schedule.given %}
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#1C2421]">{{ item.vaccine.name }}</span>
+              <span class="text-stone-600">{{ item.when_label }}</span>
+            </div>
+          {% empty %}
+            <p class="text-stone-600">{% trans "None marked completed yet." %}</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-wide text-amber-900">
+          {% trans "Due & Upcoming Vaccines" %}
+        </h2>
+        <div class="rounded-xl bg-[#FFFBF2] border border-[#F3E2BA] p-3.5 space-y-1.5 text-xs">
+          {% for item in schedule.overdue %}
+            <div class="flex items-center justify-between gap-2 text-red-900">
+              <span class="font-bold">{{ item.vaccine.name }} ({% trans "Overdue" %})</span>
+              <span>{{ item.due_date|date:"d M Y" }}</span>
+            </div>
+          {% endfor %}
+          {% for item in schedule.due_soon %}
+            <div class="flex items-center justify-between gap-2 text-amber-900">
+              <span class="font-bold">{{ item.vaccine.name }} ({% trans "Due Soon" %})</span>
+              <span>{{ item.due_date|date:"d M Y" }}</span>
+            </div>
+          {% endfor %}
+          {% for item in schedule.upcoming|slice:":5" %}
+            <div class="flex items-center justify-between gap-2 text-[#1C2421]">
+              <span class="font-semibold">{{ item.vaccine.name }}</span>
+              <span class="text-stone-600">{{ item.due_date|date:"d M Y" }}</span>
+            </div>
+          {% endfor %}
+          {% if not schedule.overdue and not schedule.due_soon and not schedule.upcoming %}
+            <p class="text-stone-600">{% trans "All scheduled vaccines completed." %}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved ASHA / PHC Contacts -->
+    {% if contacts %}
+      <div class="space-y-2 border-t border-[#E5E0D5] pt-4">
+        <h2 class="text-xs font-extrabold uppercase tracking-wide text-stone-700">{% trans "Saved Health Contacts" %}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          {% for c in contacts %}
+            <div class="rounded-xl bg-[#F8F6F1] border border-[#E5E0D5] p-3">
+              <p class="font-bold text-[#1C2421]">{{ c.name }}</p>
+              <p class="text-stone-600">{{ c.get_role_display }}</p>
+              {% if c.phone %}<p class="font-semibold text-[#0F5C4D] mt-0.5">{{ c.phone }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

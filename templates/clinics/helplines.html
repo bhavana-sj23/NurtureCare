@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "ASHA, Helplines & Saved Centres" %} - NurtureCare{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <div class="flex items-center justify-between gap-2">
+    <div>
+      <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "ASHA, Helplines & Saved Centres" %}</h1>
+      <p class="text-xs text-stone-600">{% trans "One-tap emergency numbers and your saved local health contacts." %}</p>
+    </div>
+    <a href="{% url 'clinics:index' %}" class="rounded-lg bg-[#EFECE4] px-3 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+      {% trans "Clinic Map" %}
+    </a>
+  </div>
+
+  <!-- National / State Helplines -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <a href="tel:108" class="rounded-2xl bg-[#B91C1C] hover:bg-[#991B1B] text-white p-4 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wide text-red-100">{% trans "Ambulance" %}</p>
+        <p class="text-2xl font-extrabold">108</p>
+      </div>
+      <span class="rounded-lg bg-white text-[#991B1B] font-extrabold text-xs px-3 py-2">{% trans "Call" %}</span>
+    </a>
+
+    <a href="tel:104" class="rounded-2xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white p-4 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wide text-emerald-100">{% trans "Health Helpline" %}</p>
+        <p class="text-2xl font-extrabold">104</p>
+      </div>
+      <span class="rounded-lg bg-white text-[#0F5C4D] font-extrabold text-xs px-3 py-2">{% trans "Call" %}</span>
+    </a>
+
+    <a href="tel:1098" class="rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white p-4 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wide text-blue-100">{% trans "Childline" %}</p>
+        <p class="text-2xl font-extrabold">1098</p>
+      </div>
+      <span class="rounded-lg bg-white text-[#1D4ED8] font-extrabold text-xs px-3 py-2">{% trans "Call" %}</span>
+    </a>
+  </div>
+
+  {% if user.is_authenticated %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Add Contact Form -->
+      <form method="post" class="lg:col-span-5 bg-white rounded-2xl p-5 border border-[#E5E0D5] space-y-3">
+        {% csrf_token %}
+        <h2 class="text-base font-extrabold text-[#1C2421]">{% trans "Save ASHA / Anganwadi / Centre" %}</h2>
+        <div>
+          <label for="c-name" class="block text-xs font-bold text-[#1C2421] mb-1">{% trans "Name" %}</label>
+          <input id="c-name" type="text" name="name" required placeholder="{% trans 'e.g., Sunita (ASHA) or Village PHC' %}"
+                 class="w-full rounded-xl border border-[#DED8CA] px-3 py-2.5 text-sm bg-[#FBF9F5]">
+        </div>
+        <div>
+          <label for="c-role" class="block text-xs font-bold text-[#1C2421] mb-1">{% trans "Type" %}</label>
+          <select id="c-role" name="role" class="w-full rounded-xl border border-[#DED8CA] px-3 py-2.5 text-sm bg-[#FBF9F5]">
+            {% for val, label in role_choices %}
+              <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="c-phone" class="block text-xs font-bold text-[#1C2421] mb-1">{% trans "Phone Number" %}</label>
+          <input id="c-phone" type="tel" name="phone" placeholder="{% trans 'e.g., 9876543210' %}"
+                 class="w-full rounded-xl border border-[#DED8CA] px-3 py-2.5 text-sm bg-[#FBF9F5]">
+        </div>
+        <div>
+          <label for="c-address" class="block text-xs font-bold text-[#1C2421] mb-1">{% trans "Centre / Village / Address" %}</label>
+          <input id="c-address" type="text" name="address" placeholder="{% trans 'e.g., Near Panchayat Office' %}"
+                 class="w-full rounded-xl border border-[#DED8CA] px-3 py-2.5 text-sm bg-[#FBF9F5]">
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-sm py-3">
+          {% trans "Save Contact" %}
+        </button>
+      </form>
+
+      <!-- Saved List -->
+      <div class="lg:col-span-7 space-y-3">
+        <h2 class="text-xs font-extrabold uppercase tracking-wide text-stone-700">
+          {% trans "My Saved Contacts & Centres" %} ({{ contacts|length }})
+        </h2>
+        {% for c in contacts %}
+          <div class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-sm text-[#1C2421]">{{ c.name }}</h3>
+                <p class="text-xs text-stone-600">
+                  {{ c.get_role_display }}{% if c.address %} · {{ c.address }}{% endif %}
+                </p>
+              </div>
+              <form action="{% url 'clinics:delete_contact' c.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="rounded-lg bg-red-50 text-red-700 text-xs font-bold px-2.5 py-1 border border-red-200">
+                  {% trans "Remove" %}
+                </button>
+              </form>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {% if c.phone %}
+                <a href="tel:{{ c.phone }}" class="flex-1 text-center rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold py-2.5 px-3 text-xs">
+                  {% trans "Call" %} {{ c.phone }}
+                </a>
+              {% endif %}
+              {% if c.latitude and c.longitude %}
+                <a href="https://www.google.com/maps/dir/?api=1&destination={{ c.latitude }},{{ c.longitude }}"
+                   target="_blank" rel="noopener"
+                   class="flex-1 text-center rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold py-2.5 px-3 text-xs">
+                  {% trans "Get Directions" %}
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <div class="bg-white rounded-2xl p-5 border border-dashed border-[#D5CFC2] text-xs text-stone-600">
+            {% trans "No contacts saved yet. Add your ASHA worker, Anganwadi, or save a clinic from the map." %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="bg-white rounded-2xl p-5 border border-[#E5E0D5] text-sm text-stone-700 flex items-center justify-between gap-3">
+      <span>{% trans "Log in to save your ASHA worker, Anganwadi, and local health centres." %}</span>
+      <a href="{% url 'accounts:login' %}" class="shrink-0 rounded-xl bg-[#0F5C4D] text-white font-bold text-xs px-4 py-2.5">
+        {% trans "Log In" %}
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

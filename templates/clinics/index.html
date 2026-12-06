@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Nearest Clinics" %} - NurtureCare{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="space-y-4">
+  <div class="flex items-center justify-between gap-2">
+    <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "Nearest Clinics & PHCs" %}</h1>
+    <a href="{% url 'clinics:helplines' %}"
+       class="rounded-lg bg-[#EFECE4] hover:bg-[#E5E0D5] px-3 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+      {% trans "ASHA & Helplines" %}
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+    <button type="button" onclick="findNearbyClinics()"
+            class="md:col-span-5 rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-sm sm:text-base py-3.5 px-5 flex items-center justify-center gap-2">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/>
+        <circle cx="12" cy="10" r="2.5"/>
+      </svg>
+      <span>{% trans "Find Clinics Near Me" %}</span>
+    </button>
+
+    <form onsubmit="searchClinicsByPlace(event)" class="md:col-span-7 flex gap-2">
+      <input id="manual-place-input" type="text"
+             placeholder="{% trans 'Or enter village, town, area, or PIN code...' %}"
+             class="flex-1 min-w-0 rounded-xl border border-[#DED8CA] bg-white px-3.5 py-3 text-sm">
+      <button type="submit"
+              class="rounded-xl bg-[#1C2421] hover:bg-stone-800 text-white font-bold text-sm px-5 py-3 shrink-0">
+        {% trans "Search" %}
+      </button>
+    </form>
+  </div>
+
+  <p id="clinic-status" class="text-xs font-medium text-stone-600 text-center">
+    {% trans "Use your phone's GPS or search your village/town/PIN code (within 10 km)." %}
+  </p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div id="clinics-map" class="lg:col-span-7 w-full h-80 lg:h-[480px] rounded-2xl border border-[#DED8CA] z-10"></div>
+
+    <div id="clinics-list" class="lg:col-span-5 space-y-2.5">
+    {% if verified_clinics %}
+      <h2 class="text-xs font-extrabold uppercase tracking-wide text-stone-700">{% trans "Saved Verified PHCs (Offline Fallback)" %}</h2>
+      {% for phc in verified_clinics %}
+        <div class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-sm text-[#1C2421]">{{ phc.name }}</h3>
+              <p class="text-xs text-stone-600">{{ phc.get_clinic_type_display }} {% if phc.address %}· {{ phc.address }}{% endif %}</p>
+            </div>
+            <span class="rounded-md bg-[#E8F3F0] text-[#0F5C4D] text-[11px] font-bold px-2 py-0.5">{% trans "Verified" %}</span>
+          </div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination={{ phc.latitude }},{{ phc.longitude }}"
+             target="_blank" rel="noopener"
+             class="block text-center rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold py-2.5 text-xs">
+            {% trans "Get Directions" %}
+          </a>
+        </div>
+      {% endfor %}
+    {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  var USER_LOGGED_IN = {{ user.is_authenticated|yesno:"true,false" }};
+  var CSRF_TOKEN = "{{ csrf_token }}";
+
+  function saveCentre(payload, btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "Saving...";
+    fetch("{% url 'clinics:save_clinic' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": CSRF_TOKEN
+      },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.saved) {
+          btnEl.textContent = "Saved";
+          btnEl.className = "flex-1 text-center rounded-xl bg-[#E8F3F0] text-[#0F5C4D] font-bold py-2.5 text-xs border border-[#C6DFD7]";
+        }
+      })
+      .catch(function () {
+        btnEl.disabled = false;
+        btnEl.textContent = "Save Centre";
+      });
+  }
+
+  var map = L.map("clinics-map").setView([20.5937, 78.9629], 5);
+  L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap France &copy; OpenStreetMap"
+  }).addTo(map);
+  var markersLayer = L.layerGroup().addTo(map);
+
+  function searchClinicsByPlace(event) {
+    event.preventDefault();
+    var inputEl = document.getElementById("manual-place-input");
+    var statusEl = document.getElementById("clinic-status");
+    var q = (inputEl.value || "").trim();
+    if (!q) {
+      statusEl.textContent = "Please enter a village, town, area, or PIN code.";
+      return;
+    }
+    statusEl.textContent = "Searching near '" + q + "'...";
+    fetch("/clinics/nearby/?q=" + encodeURIComponent(q))
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          statusEl.textContent = res.data.error || "Place not found.";
+          return;
+        }
+        var loc = res.data.location;
+        map.setView([loc.lat, loc.lng], 13);
+        markersLayer.clearLayers();
+        L.marker([loc.lat, loc.lng]).addTo(markersLayer).bindPopup(loc.label).openPopup();
+        renderClinics(res.data.clinics || [], res.data.source);
+      })
+      .catch(function () {
+        statusEl.textContent = "Could not reach map server. Showing saved PHCs if available.";
+      });
+  }
+
+  function findNearbyClinics() {
+    var statusEl = document.getElementById("clinic-status");
+    if (!navigator.geolocation) {
+      statusEl.textContent = "GPS is not supported on this browser.";
+      return;
+    }
+    statusEl.textContent = "Getting your location...";
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = pos.coords.latitude;
+        var lng = pos.coords.longitude;
+        map.setView([lat, lng], 13);
+        markersLayer.clearLayers();
+        L.marker([lat, lng]).addTo(markersLayer).bindPopup("You are here").openPopup();
+
+        statusEl.textContent = "Searching clinics within 10 km...";
+        fetch("/clinics/nearby/?lat=" + lat + "&lng=" + lng)
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            renderClinics(data.clinics || [], data.source);
+          })
+          .catch(function () {
+            statusEl.textContent = "Could not reach map server. Showing saved PHCs if available.";
+          });
+      },
+      function () {
+        statusEl.textContent = "Location permission denied. Please allow GPS access.";
+      },
+      { enableHighAccuracy: false, timeout: 10000 }
+    );
+  }
+
+  function renderClinics(clinics, source) {
+    var statusEl = document.getElementById("clinic-status");
+    var listEl = document.getElementById("clinics-list");
+    listEl.innerHTML = "";
+
+    if (!clinics.length) {
+      statusEl.textContent = "No clinics found nearby.";
+      return;
+    }
+    statusEl.textContent =
+      source === "fallback"
+        ? "Offline/fallback mode: showing saved verified PHCs."
+        : "Found " + clinics.length + " clinics near you:";
+
+    var bounds = L.latLngBounds([]);
+    clinics.forEach(function (c, idx) {
+      var marker = L.circleMarker([c.lat, c.lng], {
+        radius: 8,
+        color: "#0F5C4D",
+        fillColor: "#10B981",
+        fillOpacity: 0.9,
+        weight: 2
+      })
+        .addTo(markersLayer)
+        .bindPopup("<b>" + c.name + "</b><br>" + c.distance_km + " km (" + c.travel_time + ")");
+      if (idx < 5) {
+        bounds.extend([c.lat, c.lng]);
+      }
+
+      var card = document.createElement("div");
+      card.className = "bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2";
+      var mapsUrl = "https://www.google.com/maps/dir/?api=1&destination=" + c.lat + "," + c.lng;
+      var saveBtnHtml = USER_LOGGED_IN
+        ? '<button type="button" onclick=\'saveCentre(' + JSON.stringify({name: c.name, address: c.address || "", lat: c.lat, lng: c.lng, phone: c.phone || ""}) + ', this)\' class="flex-1 text-center rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold py-2.5 text-xs border border-[#DED8CA]">Save Centre</button>'
+        : '';
+
+      card.innerHTML =
+        '<div class="flex items-start justify-between gap-2">' +
+          '<div>' +
+            '<h3 class="font-extrabold text-sm text-[#1C2421]">' + c.name + '</h3>' +
+            '<p class="text-xs text-stone-600">' + c.type + (c.address ? " · " + c.address : "") + '</p>' +
+          '</div>' +
+          '<span class="shrink-0 rounded-md bg-[#E8F3F0] text-[#0F5C4D] text-[11px] font-bold px-2 py-0.5">' +
+            c.distance_km + ' km · ' + c.travel_time +
+          '</span>' +
+        '</div>' +
+        '<div class="flex gap-2">' +
+          '<a href="' + mapsUrl + '" target="_blank" rel="noopener" class="flex-1 text-center rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold py-2.5 text-xs">' +
+            'Get Directions' +
+          '</a>' +
+          saveBtnHtml +
+        '</div>';
+      listEl.appendChild(card);
+    });
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+    }
+  }
+</script>
+{% endblock %}
