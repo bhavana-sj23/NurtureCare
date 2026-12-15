@@ -12,7 +12,7 @@ from apps.nutrition.models import GrowthRecord
 from apps.vaccines.models import get_child_vaccine_schedule
 
 from .forms import ChildForm, ParentLoginForm, ParentSignupForm
-from .models import Child
+from .models import Child, ChildMilestone, Milestone
 
 
 def home_view(request):
@@ -181,3 +181,62 @@ def child_health_card_view(request, child_id):
             "contacts": contacts,
         },
     )
+
+
+@login_required
+def child_milestones_view(request, child_id):
+    """Display age-based developmental milestones checklist for a child."""
+    child = get_object_or_404(Child, pk=child_id, parent=request.user)
+    children = request.user.children.all()
+    achieved_ids = set(
+        ChildMilestone.objects.filter(child=child).values_list(
+            "milestone_id", flat=True
+        )
+    )
+    age_months = child.age_in_months()
+
+    items = []
+    past_due_unchecked = 0
+    for m in Milestone.objects.all():
+        done = m.id in achieved_ids
+        needs_check = (not done) and (age_months > m.age_months + 1)
+        if needs_check:
+            past_due_unchecked += 1
+        items.append(
+            {
+                "milestone": m,
+                "done": done,
+                "needs_check": needs_check,
+            }
+        )
+
+    return render(
+        request,
+        "accounts/milestones.html",
+        {
+            "child": child,
+            "children": children,
+            "items": items,
+            "achieved_count": len(achieved_ids),
+            "total_count": len(items),
+            "past_due_unchecked": past_due_unchecked,
+        },
+    )
+
+
+@login_required
+@require_POST
+def toggle_milestone_view(request, child_id, milestone_id):
+    """Toggle a developmental milestone as achieved or not yet achieved."""
+    child = get_object_or_404(Child, pk=child_id, parent=request.user)
+    milestone = get_object_or_404(Milestone, pk=milestone_id)
+
+    record = ChildMilestone.objects.filter(
+        child=child, milestone=milestone
+    ).first()
+    if record:
+        record.delete()
+    else:
+        ChildMilestone.objects.create(child=child, milestone=milestone)
+
+    return redirect("accounts:milestones", child_id=child.id)

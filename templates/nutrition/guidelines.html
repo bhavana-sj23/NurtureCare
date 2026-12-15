@@ -4,52 +4,61 @@
 {% block title %}{% trans "Child Food Guide" %} - NurtureCare{% endblock %}
 
 {% block content %}
-<section class="space-y-4">
-  <div class="flex items-center justify-between gap-2">
-    <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "Child Food Guide" %}</h1>
-    <div class="flex gap-2">
+<section class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-extrabold text-[#1C2421]">{% trans "Child Food Guide" %}</h1>
+      <p class="text-xs sm:text-sm text-stone-600">{% trans "Healthy local Indian foods and portion sizes by age." %}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
       <a href="{% url 'nutrition:meal_planner' %}"
-         class="rounded-lg bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold text-xs px-3 py-2 border border-[#DED8CA]">
+         class="rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold text-xs px-3.5 py-2.5 border border-[#DED8CA]">
         {% trans "Meal Planner" %}
       </a>
       <a href="{% url 'nutrition:scan' %}"
-         class="rounded-lg bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-xs px-3.5 py-2">
+         class="rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-xs px-4 py-2.5 shadow-xs">
         {% trans "Scan Food" %}
       </a>
     </div>
   </div>
 
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+  <!-- Age Group Tabs -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
     {% for group in age_groups %}
       <a href="?age={{ group.code }}"
-         class="rounded-xl py-2.5 px-2 text-center text-xs font-extrabold border {% if selected_group and group.id == selected_group.id %}bg-[#0F5C4D] text-white border-[#0F5C4D]{% else %}bg-white text-[#1C2421] border-[#DED8CA]{% endif %}">
+         class="rounded-xl py-3 px-3 text-center text-xs sm:text-sm font-extrabold border transition {% if selected_group and group.id == selected_group.id %}bg-[#0F5C4D] text-white border-[#0F5C4D] shadow-sm{% else %}bg-white text-[#1C2421] border-[#DED8CA] hover:border-[#0F5C4D]{% endif %}">
         {{ group.label }}
       </a>
     {% endfor %}
   </div>
 
   {% if selected_group %}
-    <div class="bg-[#E8F3F0] border border-[#C6DFD7] rounded-2xl p-4">
-      <p class="font-extrabold text-[#0F5C4D] text-base">{{ selected_group.label }}</p>
-      <p class="text-xs text-[#1C2421] mt-1 leading-relaxed">{{ selected_group.summary }}</p>
+    <div class="rounded-2xl bg-gradient-to-r from-[#ECF8F2] to-[#F6FBF8] border border-[#C6DFD7] p-5">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#0F5C4D]"></span>
+        <p class="font-extrabold text-[#0F5C4D] text-base sm:text-lg">{{ selected_group.label }}</p>
+      </div>
+      <p class="text-xs sm:text-sm text-[#1C2421] mt-1.5 leading-relaxed">{{ selected_group.summary }}</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
       {% for cat in categories %}
-        <article class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2">
-          {% if cat.image %}
-            <img src="{{ cat.image.url }}" alt="{{ cat.title }}" class="w-full h-40 object-cover rounded-xl">
-          {% endif %}
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-extrabold text-[#1C2421]">{{ cat.title }}</h2>
-            <span class="rounded-md bg-[#F4F0E8] text-stone-700 text-[11px] font-bold px-2 py-0.5">
-              {{ cat.get_category_type_display }}
-            </span>
+        <article class="nc-card p-5 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            {% if cat.image %}
+              <img src="{{ cat.image.url }}" alt="{{ cat.title }}" class="w-full h-40 object-cover rounded-xl">
+            {% endif %}
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="text-base font-extrabold text-[#1C2421]">{{ cat.title }}</h2>
+              <span class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold {% if cat.category_type == 'protein' %}bg-emerald-50 text-emerald-800{% elif cat.category_type == 'carbs' %}bg-amber-50 text-amber-800{% elif cat.category_type == 'fruits' %}bg-rose-50 text-rose-800{% elif cat.category_type == 'vegetables' %}bg-lime-50 text-lime-800{% elif cat.category_type == 'dairy' %}bg-sky-50 text-sky-800{% else %}bg-orange-50 text-orange-800{% endif %}">
+                {{ cat.get_category_type_display }}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              <strong class="text-[#1C2421]">{% trans "Local foods:" %}</strong> {{ cat.examples }}
+            </p>
           </div>
-          <p class="text-xs text-stone-800 leading-relaxed">
-            <strong>{% trans "Local foods:" %}</strong> {{ cat.examples }}
-          </p>
-          <p class="text-xs text-[#0F5C4D] bg-[#F4F8F6] rounded-xl p-2.5 border border-[#DCEAE5]">
+          <p class="text-xs text-[#0F5C4D] bg-[#F4F8F6] rounded-xl p-3 border border-[#DCEAE5] leading-relaxed">
             <strong>{% trans "How much:" %}</strong> {{ cat.portion_advice }}
           </p>
         </article>

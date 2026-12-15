@@ -1,0 +1,142 @@
+[
+  {
+    "model": "accounts.milestone",
+    "pk": 1,
+    "fields": {
+      "title": "Smiles when you talk or smile",
+      "age_months": 2,
+      "category": "social",
+      "tip": "Talk, sing, and smile closely so your baby sees your face."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 2,
+    "fields": {
+      "title": "Holds head steady when held upright",
+      "age_months": 4,
+      "category": "motor",
+      "tip": "Give short supervised tummy time on a clean mat each day."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 3,
+    "fields": {
+      "title": "Laughs out loud and turns toward sounds",
+      "age_months": 4,
+      "category": "speech",
+      "tip": "Shake a soft rattle or clap gently from different sides."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 4,
+    "fields": {
+      "title": "Rolls over and sits with support",
+      "age_months": 6,
+      "category": "motor",
+      "tip": "Place a colourful toy just within reach to encourage rolling."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 5,
+    "fields": {
+      "title": "Reaches for toys and puts hands to mouth",
+      "age_months": 6,
+      "category": "social",
+      "tip": "Offer clean, safe objects too big to swallow."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 6,
+    "fields": {
+      "title": "Sits without support and starts crawling",
+      "age_months": 9,
+      "category": "motor",
+      "tip": "Keep floor space clean and safe from sharp objects."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 7,
+    "fields": {
+      "title": "Babbles sounds like 'mama' or 'baba'",
+      "age_months": 9,
+      "category": "speech",
+      "tip": "Repeat your baby's sounds back to encourage talking."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 8,
+    "fields": {
+      "title": "Stands holding onto furniture or hands",
+      "age_months": 12,
+      "category": "motor",
+      "tip": "Let your child practice standing near sturdy support."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 9,
+    "fields": {
+      "title": "Says 1–2 simple words and waves bye-bye",
+      "age_months": 12,
+      "category": "speech",
+      "tip": "Name everyday objects like water, ball, and milk."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 10,
+    "fields": {
+      "title": "Walks alone without support",
+      "age_months": 18,
+      "category": "motor",
+      "tip": "Encourage barefoot walking on safe, flat ground."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 11,
+    "fields": {
+      "title": "Points to show you something interesting",
+      "age_months": 18,
+      "category": "social",
+      "tip": "Look where your child points and talk about it."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 12,
+    "fields": {
+      "title": "Kicks a ball and walks up steps with help",
+      "age_months": 24,
+      "category": "motor",
+      "tip": "Play simple ball games outdoors together."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 13,
+    "fields": {
+      "title": "Speaks 2-word phrases (e.g., 'want water')",
+      "age_months": 24,
+      "category": "speech",
+      "tip": "Ask simple questions and listen patiently."
+    }
+  },
+  {
+    "model": "accounts.milestone",
+    "pk": 14,
+    "fields": {
+      "title": "Jumps with both feet and speaks short sentences",
+      "age_months": 36,
+      "category": "speech",
+      "tip": "Tell short stories and ask your child to name pictures."
+    }
+  }
+]

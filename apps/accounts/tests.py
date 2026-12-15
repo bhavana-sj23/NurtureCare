@@ -6,13 +6,15 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Child
+from .models import Child, ChildMilestone, Milestone
 
 ParentUser = get_user_model()
 
 
 class AccountsAndCoreTests(TestCase):
     """Verify parent auth, child CRUD, data isolation, and PWA/UI elements."""
+
+    fixtures = ["milestones_seed.json"]
 
     def setUp(self):
         self.parent = ParentUser.objects.create_user(
@@ -121,3 +123,35 @@ class AccountsAndCoreTests(TestCase):
         self.client.force_login(self.other_parent)
         resp_other = self.client.get(reverse("accounts:health_card", args=[child.id]))
         self.assertEqual(resp_other.status_code, 404)
+
+    def test_milestones_checklist_and_toggle(self):
+        self.assertGreaterEqual(Milestone.objects.count(), 14)
+        child = Child.objects.create(
+            parent=self.parent,
+            name="Rohan",
+            date_of_birth=date.today() - timedelta(days=365),
+            gender="M",
+        )
+        self.client.force_login(self.parent)
+        resp = self.client.get(reverse("accounts:milestones", args=[child.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Developmental Milestones")
+
+        m = Milestone.objects.first()
+        toggle_resp = self.client.post(
+            reverse("accounts:toggle_milestone", args=[child.id, m.id])
+        )
+        self.assertRedirects(
+            toggle_resp, reverse("accounts:milestones", args=[child.id])
+        )
+        self.assertTrue(
+            ChildMilestone.objects.filter(child=child, milestone=m).exists()
+        )
+
+        # Undo
+        self.client.post(
+            reverse("accounts:toggle_milestone", args=[child.id, m.id])
+        )
+        self.assertFalse(
+            ChildMilestone.objects.filter(child=child, milestone=m).exists()
+        )

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Milestones" %} - {{ child.name }} - NurtureCare{% endblock %}
+
+{% block content %}
+<section class="space-y-5">
+  <div class="flex items-center justify-between gap-2">
+    <div>
+      <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "Developmental Milestones" %}</h1>
+      <p class="text-xs text-stone-600">{{ child.name }} · {{ child.age_display }}</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'accounts:health_card' child.id %}" class="rounded-lg bg-[#E8F3F0] px-3 py-2 text-xs font-bold text-[#0F5C4D] border border-[#C6DFD7]">
+        {% trans "Health Card" %}
+      </a>
+      <a href="{% url 'accounts:dashboard' %}" class="rounded-lg bg-[#EFECE4] px-3 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+        {% trans "Back" %}
+      </a>
+    </div>
+  </div>
+
+  {% if children|length > 1 %}
+    <div class="flex gap-2 overflow-x-auto pb-1">
+      {% for c in children %}
+        <a href="{% url 'accounts:milestones' c.id %}"
+           class="shrink-0 rounded-lg px-3.5 py-2 text-xs font-bold border {% if c.id == child.id %}bg-[#0F5C4D] text-white border-[#0F5C4D]{% else %}bg-white text-[#1C2421] border-[#DED8CA]{% endif %}">
+          {{ c.name }}
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Progress & Early Delay Notice -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="nc-card p-4 bg-[#ECF8F2] border-[#D4EBE0]">
+      <p class="text-xs font-bold uppercase tracking-wide text-[#0F5C4D]">{% trans "Progress" %}</p>
+      <p class="text-xl font-extrabold text-[#1C2421] mt-0.5">{{ achieved_count }} / {{ total_count }} {% trans "milestones" %}</p>
+    </div>
+    {% if past_due_unchecked %}
+      <div class="nc-card p-4 bg-amber-50 border-amber-200 text-amber-950">
+        <p class="text-xs font-extrabold uppercase tracking-wide">{% trans "Check with ASHA / PHC" %}</p>
+        <p class="text-xs mt-1">
+          {% trans "Some earlier-age milestones are unchecked. If your child is not doing them yet, talk to your ASHA worker or PHC doctor." %}
+        </p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Milestones List -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    {% for entry in items %}
+      {% with m=entry.milestone %}
+      <div class="nc-card p-4 flex flex-col justify-between gap-3 {% if entry.done %}bg-[#F4F8F6] border-[#C6DFD7]{% elif entry.needs_check %}bg-amber-50/70 border-amber-300{% endif %}">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-md bg-[#EFECE4] text-[#1C2421] text-[11px] font-extrabold px-2 py-0.5">
+              {{ m.age_months }} {% trans "months" %}
+            </span>
+            <span class="text-[11px] font-semibold text-stone-500">{{ m.get_category_display }}</span>
+          </div>
+          <h2 class="font-extrabold text-sm text-[#1C2421]">{{ m.title }}</h2>
+          {% if m.tip %}
+            <p class="text-xs text-stone-600">{{ m.tip }}</p>
+          {% endif %}
+          {% if entry.needs_check %}
+            <p class="text-[11px] font-bold text-amber-900">
+              {% trans "Past typical age — ask ASHA or doctor if not doing yet." %}
+            </p>
+          {% endif %}
+        </div>
+
+        <form action="{% url 'accounts:toggle_milestone' child.id m.id %}" method="post">
+          {% csrf_token %}
+          <button type="submit"
+                  class="w-full rounded-xl py-2.5 text-xs font-bold border {% if entry.done %}bg-[#0F5C4D] text-white border-[#0F5C4D]{% else %}bg-[#F4F0E8] hover:bg-[#0F5C4D] hover:text-white text-[#1C2421] border-[#DED8CA]{% endif %}">
+            {% if entry.done %}✓ {% trans "Done (Tap to Undo)" %}{% else %}{% trans "Mark as Done" %}{% endif %}
+          </button>
+        </form>
+      </div>
+      {% endwith %}
+    {% empty %}
+      <p class="text-xs text-stone-600">{% trans "No milestones loaded." %}</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

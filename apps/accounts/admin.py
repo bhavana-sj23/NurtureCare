@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.utils.translation import gettext_lazy as _
 
-from .models import Child, ParentUser
+from .models import Child, ChildMilestone, Milestone, ParentUser
 
 
 class ChildInline(admin.TabularInline):
@@ -61,3 +61,17 @@ class ChildAdmin(admin.ModelAdmin):
     list_filter = ("gender", "date_of_birth")
     search_fields = ("name", "parent__email")
     ordering = ("-date_of_birth",)
+
+
+@admin.register(Milestone)
+class MilestoneAdmin(admin.ModelAdmin):
+    list_display = ("title", "age_months", "category")
+    list_filter = ("age_months", "category")
+    search_fields = ("title", "tip")
+
+
+@admin.register(ChildMilestone)
+class ChildMilestoneAdmin(admin.ModelAdmin):
+    list_display = ("child", "milestone", "achieved_date")
+    list_filter = ("achieved_date", "milestone__age_months")
+    search_fields = ("child__name", "milestone__title")

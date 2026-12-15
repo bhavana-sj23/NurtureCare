@@ -28,4 +28,14 @@ urlpatterns = [
         views.child_health_card_view,
         name="health_card",
     ),
+    path(
+        "children/<int:child_id>/milestones/",
+        views.child_milestones_view,
+        name="milestones",
+    ),
+    path(
+        "children/<int:child_id>/milestones/toggle/<int:milestone_id>/",
+        views.toggle_milestone_view,
+        name="toggle_milestone",
+    ),
 ]

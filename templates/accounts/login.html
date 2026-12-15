@@ -4,10 +4,15 @@
 {% block title %}{% trans "Log In" %} - NurtureCare{% endblock %}
 
 {% block content %}
-<section class="max-w-md mx-auto bg-white rounded-2xl p-6 border border-[#E5E0D5] space-y-5">
-  <div class="space-y-1">
+<section class="max-w-md mx-auto nc-card p-6 sm:p-7 space-y-5">
+  <div class="space-y-2 text-center">
+    <div class="w-11 h-11 rounded-xl bg-[#ECF8F2] text-[#0F5C4D] mx-auto flex items-center justify-center border border-[#D4EBE0]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+      </svg>
+    </div>
     <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "Parent Log In" %}</h1>
-    <p class="text-xs text-stone-600">{% trans "Enter your email and password." %}</p>
+    <p class="text-xs text-stone-600">{% trans "Enter your email and password to view your children's health." %}</p>
   </div>
 
   <form method="post" class="space-y-4" novalidate>

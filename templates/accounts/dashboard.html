@@ -106,6 +106,9 @@
             <a href="{% url 'nutrition:meal_planner' %}?child={{ child.id }}" class="rounded-xl bg-[#F8F6F1] hover:bg-[#EFECE4] text-[#1C2421] py-2.5 px-2 border border-[#E5E0D5]">
               {% trans "Meal Planner" %}
             </a>
+            <a href="{% url 'accounts:milestones' child.id %}" class="rounded-xl bg-[#F8F6F1] hover:bg-[#EFECE4] text-[#1C2421] py-2.5 px-2 border border-[#E5E0D5] col-span-2 sm:col-span-3">
+              {% trans "Developmental Milestones" %}
+            </a>
           </div>
         </article>
         {% endwith %}

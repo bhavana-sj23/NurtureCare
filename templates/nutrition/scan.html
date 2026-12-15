@@ -8,174 +8,193 @@
 {% endblock %}
 
 {% block content %}
-<section class="space-y-4">
-  <div class="flex items-center justify-between gap-2">
-    <h1 class="text-xl font-extrabold text-[#1C2421]">{% trans "Check & Scan Food" %}</h1>
-    <a href="{% url 'nutrition:index' %}" class="rounded-lg bg-[#EFECE4] px-3 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+<section class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-extrabold text-[#1C2421]">{% trans "Check & Scan Food" %}</h1>
+      <p class="text-xs sm:text-sm text-stone-600">{% trans "Scan a packet barcode, search foods, or ask AI if a food fits your child's age." %}</p>
+    </div>
+    <a href="{% url 'nutrition:index' %}" class="rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] px-3.5 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
       {% trans "Food Guide" %}
     </a>
   </div>
 
-  {% if children %}
-    <form method="get" class="bg-white rounded-xl p-3 border border-[#E5E0D5] flex items-center justify-between gap-2">
-      <label for="child-select" class="text-xs font-bold text-[#1C2421]">{% trans "Checking for:" %}</label>
-      <select id="child-select" name="child" onchange="this.form.submit()"
-              class="rounded-lg border border-[#DED8CA] px-3 py-1.5 text-xs font-bold bg-[#FBF9F5]">
-        {% for c in children %}
-          <option value="{{ c.id }}" {% if selected_child and c.id == selected_child.id %}selected{% endif %}>
-            {{ c.name }} ({{ c.age_display }})
-          </option>
-        {% endfor %}
-      </select>
-    </form>
-  {% endif %}
-
-  <form method="get" class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2.5">
-    {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
-    <label for="food-search" class="block text-sm font-extrabold text-[#1C2421]">
-      {% trans "Search packaged food by name" %}
-    </label>
-    <div class="flex gap-2">
-      <input id="food-search" type="text" name="q" value="{{ query }}"
-             placeholder="{% trans 'e.g., biscuit, cerelac, milk' %}"
-             class="flex-1 min-w-0 rounded-xl border border-[#DED8CA] px-3.5 py-2.5 text-sm bg-[#FBF9F5]">
-      <button type="submit" class="rounded-xl bg-[#0F5C4D] text-white font-bold text-sm px-4 py-2.5">
-        {% trans "Search" %}
-      </button>
-    </div>
-  </form>
-
-  <div class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2.5">
-    <h2 class="text-sm font-extrabold text-[#1C2421]">{% trans "Scan Barcode on Packet" %}</h2>
-    <div class="flex flex-wrap gap-2">
-      <button type="button" id="start-scan-btn" onclick="startBarcodeScanner()"
-              class="flex-1 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-sm py-3 px-4">
-        {% trans "Open Camera Scanner" %}
-      </button>
-      <label class="flex-1 text-center cursor-pointer rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold text-sm py-3 px-4 border border-[#DED8CA]">
-        <span>{% trans "Upload Barcode Image" %}</span>
-        <input type="file" accept="image/*" class="hidden" onchange="scanBarcodeFromFile(this)">
-      </label>
-      <button type="button" id="stop-scan-btn" onclick="stopBarcodeScanner()"
-              class="hidden rounded-xl bg-[#EFECE4] text-[#1C2421] font-bold text-sm py-3 px-4 border border-[#DED8CA]">
-        {% trans "Stop" %}
-      </button>
-    </div>
-    <p id="barcode-file-status" class="hidden text-xs font-medium text-stone-600"></p>
-    <div id="barcode-reader" class="hidden rounded-xl overflow-hidden border border-[#DED8CA]"></div>
-
-    <form method="get" class="flex gap-2 pt-1">
-      {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
-      <input type="text" name="barcode" value="{{ barcode }}" placeholder="{% trans 'Or type barcode number' %}"
-             class="flex-1 min-w-0 rounded-xl border border-[#DED8CA] px-3 py-2 text-xs bg-[#FBF9F5]">
-      <button type="submit" class="rounded-xl bg-[#1C2421] text-white font-bold px-4 py-2 text-xs">
-        {% trans "Check" %}
-      </button>
-    </form>
-  </div>
-
-  <!-- Smart AI Food Check -->
-  <form method="get" class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-2.5">
-    {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
-    <label for="ai-food-input" class="block text-sm font-extrabold text-[#1C2421]">
-      {% trans "Ask AI about any food" %}
-    </label>
-    <div class="flex gap-2">
-      <input id="ai-food-input" type="text" name="ai_food" value="{{ ai_food }}"
-             placeholder="{% trans 'e.g., Maggi, ragi malt, biscuits, honey' %}"
-             class="flex-1 min-w-0 rounded-xl border border-[#DED8CA] px-3.5 py-2.5 text-sm bg-[#FBF9F5]">
-      <button type="submit" class="rounded-xl bg-[#0F5C4D] text-white font-bold text-sm px-4 py-2.5">
-        {% trans "Ask AI" %}
-      </button>
-    </div>
-  </form>
-
-  {% if ai_advice %}
-    <div class="bg-[#E8F3F0] rounded-2xl p-4 border border-[#C6DFD7] space-y-1.5">
-      <p class="text-xs font-extrabold uppercase tracking-wide text-[#0F5C4D]">
-        {% trans "AI Food Advice" %} — {{ ai_food }}
-      </p>
-      <p class="text-sm text-[#1C2421] leading-relaxed">{{ ai_advice }}</p>
-    </div>
-  {% endif %}
-
-  {% if error_msg %}
-    <div class="rounded-xl bg-red-50 border border-red-200 p-3.5 text-xs font-semibold text-red-900">
-      {{ error_msg }}
-    </div>
-  {% endif %}
-
-  {% if selected_food and fit_result %}
-    <div class="bg-white rounded-2xl p-4 border border-[#D5CFC2] space-y-3">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-[#1C2421]">{{ selected_food.name }}</h2>
-          {% if selected_food.brand %}<p class="text-xs text-stone-600">{{ selected_food.brand }}</p>{% endif %}
-        </div>
-        {% if selected_food.is_approximate %}
-          <span class="rounded-md bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2 py-0.5">
-            {% trans "Approximate" %}
-          </span>
-        {% endif %}
-      </div>
-
-      <div class="rounded-xl p-3.5 border {% if fit_result.color == 'green' %}bg-emerald-50 border-emerald-300 text-emerald-950{% elif fit_result.color == 'yellow' %}bg-amber-50 border-amber-300 text-amber-950{% else %}bg-red-50 border-red-300 text-red-950{% endif %}">
-        <p class="font-extrabold text-sm flex items-center gap-2">
-          <span class="inline-block w-3 h-3 rounded-full {% if fit_result.color == 'green' %}bg-emerald-600{% elif fit_result.color == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"></span>
-          <span>{{ fit_result.label }}</span>
-        </p>
-        <p class="text-xs mt-1">{{ fit_result.message }}</p>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs bg-[#F8F6F1] rounded-xl p-3 border border-[#E5E0D5]">
-        <div><p class="text-stone-500">{% trans "Energy" %}</p><p class="font-bold">{{ selected_food.calories_100g|default:"-" }} kcal</p></div>
-        <div><p class="text-stone-500">{% trans "Protein" %}</p><p class="font-bold">{{ selected_food.protein_100g|default:"-" }} g</p></div>
-        <div><p class="text-stone-500">{% trans "Sugar" %}</p><p class="font-bold">{{ selected_food.sugars_100g|default:"-" }} g</p></div>
-        <div><p class="text-stone-500">{% trans "Salt" %}</p><p class="font-bold">{{ selected_food.salt_100g|default:"-" }} g</p></div>
-      </div>
-
-      <form method="get" class="pt-1">
-        {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
-        <input type="hidden" name="barcode" value="{{ barcode }}">
-        <input type="hidden" name="ai_food" value="{{ selected_food.name }}">
-        <button type="submit" class="w-full rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold text-xs py-2.5 border border-[#DED8CA]">
-          {% trans "Ask AI about this food & healthier options" %}
-        </button>
-      </form>
-      {% if selected_food.is_approximate %}
-        <p class="text-xs text-amber-900 font-medium">
-          {% trans "Note: Values estimated from a photo are approximate only." %}
-        </p>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left Column: Inputs -->
+    <div class="lg:col-span-5 space-y-4">
+      {% if children %}
+        <form method="get" class="nc-card p-3.5 flex items-center justify-between gap-2">
+          <label for="child-select" class="text-xs font-bold text-[#1C2421]">{% trans "Checking for:" %}</label>
+          <select id="child-select" name="child" onchange="this.form.submit()"
+                  class="rounded-lg border border-[#DED8CA] px-3 py-1.5 text-xs font-bold bg-[#FBF9F5]">
+            {% for c in children %}
+              <option value="{{ c.id }}" {% if selected_child and c.id == selected_child.id %}selected{% endif %}>
+                {{ c.name }} ({{ c.age_display }})
+              </option>
+            {% endfor %}
+          </select>
+        </form>
       {% endif %}
-    </div>
-  {% endif %}
 
-  {% if evaluated_results %}
-    <div class="space-y-2.5">
-      <h2 class="text-xs font-extrabold uppercase tracking-wide text-stone-700">{% trans "Search Results (per 100g)" %}</h2>
-      {% for item in evaluated_results %}
-        <div class="bg-white rounded-2xl p-4 border border-[#E5E0D5] space-y-1.5">
+      <!-- Search by Name -->
+      <form method="get" class="nc-card p-4 space-y-2.5">
+        {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
+        <label for="food-search" class="block text-sm font-extrabold text-[#1C2421]">
+          {% trans "Search packaged food by name" %}
+        </label>
+        <div class="flex gap-2">
+          <input id="food-search" type="text" name="q" value="{{ query }}"
+                 placeholder="{% trans 'e.g., biscuit, cerelac, milk' %}"
+                 class="flex-1 min-w-0 rounded-xl border border-[#DED8CA] px-3.5 py-2.5 text-sm bg-[#FBF9F5]">
+          <button type="submit" class="rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-sm px-4 py-2.5 shrink-0">
+            {% trans "Search" %}
+          </button>
+        </div>
+      </form>
+
+      <!-- Barcode Scanner -->
+      <div class="nc-card p-4 space-y-2.5">
+        <h2 class="text-sm font-extrabold text-[#1C2421]">{% trans "Scan Barcode on Packet" %}</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="start-scan-btn" onclick="startBarcodeScanner()"
+                  class="flex-1 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-xs sm:text-sm py-3 px-3">
+            {% trans "Open Camera Scanner" %}
+          </button>
+          <label class="flex-1 text-center cursor-pointer rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold text-xs sm:text-sm py-3 px-3 border border-[#DED8CA]">
+            <span>{% trans "Upload Barcode Image" %}</span>
+            <input type="file" accept="image/*" class="hidden" onchange="scanBarcodeFromFile(this)">
+          </label>
+          <button type="button" id="stop-scan-btn" onclick="stopBarcodeScanner()"
+                  class="hidden rounded-xl bg-[#EFECE4] text-[#1C2421] font-bold text-xs py-3 px-4 border border-[#DED8CA]">
+            {% trans "Stop" %}
+          </button>
+        </div>
+        <p id="barcode-file-status" class="hidden text-xs font-medium text-stone-600"></p>
+        <div id="barcode-reader" class="hidden rounded-xl overflow-hidden border border-[#DED8CA]"></div>
+
+        <form method="get" class="flex gap-2 pt-1">
+          {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
+          <input type="text" name="barcode" value="{{ barcode }}" placeholder="{% trans 'Or type barcode number' %}"
+                 class="flex-1 min-w-0 rounded-xl border border-[#DED8CA] px-3 py-2 text-xs bg-[#FBF9F5]">
+          <button type="submit" class="rounded-xl bg-[#1C2421] hover:bg-stone-800 text-white font-bold px-4 py-2 text-xs shrink-0">
+            {% trans "Check" %}
+          </button>
+        </form>
+      </div>
+
+      <!-- Smart AI Food Check -->
+      <form method="get" class="nc-card p-4 space-y-2.5 bg-[#F4F8F6] border-[#CFE3DC]">
+        {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
+        <label for="ai-food-input" class="block text-sm font-extrabold text-[#0F5C4D]">
+          {% trans "Ask AI about any food" %}
+        </label>
+        <div class="flex gap-2">
+          <input id="ai-food-input" type="text" name="ai_food" value="{{ ai_food }}"
+                 placeholder="{% trans 'e.g., Maggi, ragi malt, biscuits, honey' %}"
+                 class="flex-1 min-w-0 rounded-xl border border-[#C6DFD7] px-3.5 py-2.5 text-sm bg-white">
+          <button type="submit" class="rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-sm px-4 py-2.5 shrink-0">
+            {% trans "Ask AI" %}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Column: Results -->
+    <div class="lg:col-span-7 space-y-4">
+      {% if error_msg %}
+        <div class="rounded-xl bg-red-50 border border-red-200 p-4 text-xs font-semibold text-red-900">
+          {{ error_msg }}
+        </div>
+      {% endif %}
+
+      {% if ai_advice %}
+        <div class="nc-card p-5 bg-[#ECF8F2] border-[#C6DFD7] space-y-2">
+          <p class="text-xs font-extrabold uppercase tracking-wide text-[#0F5C4D]">
+            {% trans "AI Food Advice" %} — {{ ai_food }}
+          </p>
+          <p class="text-sm text-[#1C2421] leading-relaxed">{{ ai_advice }}</p>
+        </div>
+      {% endif %}
+
+      {% if selected_food and fit_result %}
+        <div class="nc-card p-5 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h3 class="font-extrabold text-sm text-[#1C2421]">{{ item.food.name }}</h3>
-              {% if item.food.brand %}<p class="text-xs text-stone-500">{{ item.food.brand }}</p>{% endif %}
+              <h2 class="text-lg font-extrabold text-[#1C2421]">{{ selected_food.name }}</h2>
+              {% if selected_food.brand %}<p class="text-xs text-stone-600">{{ selected_food.brand }}</p>{% endif %}
             </div>
-            <span class="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-extrabold {% if item.fit.color == 'green' %}bg-emerald-100 text-emerald-900{% elif item.fit.color == 'yellow' %}bg-amber-100 text-amber-900{% else %}bg-red-100 text-red-900{% endif %}">
-              <span class="w-2 h-2 rounded-full {% if item.fit.color == 'green' %}bg-emerald-600{% elif item.fit.color == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"></span>
-              {{ item.fit.label }}
-            </span>
+            {% if selected_food.is_approximate %}
+              <span class="rounded-md bg-amber-100 text-amber-900 text-[11px] font-extrabold px-2 py-0.5">
+                {% trans "Approximate" %}
+              </span>
+            {% endif %}
           </div>
-          <p class="text-xs text-stone-700">{{ item.fit.message }}</p>
-          <p class="text-[11px] text-stone-500">
-            {% trans "Energy:" %} {{ item.food.calories_100g|default:"-" }} kcal ·
-            {% trans "Protein:" %} {{ item.food.protein_100g|default:"-" }}g ·
-            {% trans "Sugar:" %} {{ item.food.sugars_100g|default:"-" }}g ·
-            {% trans "Salt:" %} {{ item.food.salt_100g|default:"-" }}g
-          </p>
+
+          <div class="rounded-xl p-4 border {% if fit_result.color == 'green' %}bg-emerald-50 border-emerald-300 text-emerald-950{% elif fit_result.color == 'yellow' %}bg-amber-50 border-amber-300 text-amber-950{% else %}bg-red-50 border-red-300 text-red-950{% endif %}">
+            <p class="font-extrabold text-sm flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full {% if fit_result.color == 'green' %}bg-emerald-600{% elif fit_result.color == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"></span>
+              <span>{{ fit_result.label }}</span>
+            </p>
+            <p class="text-xs mt-1">{{ fit_result.message }}</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs bg-[#F8F6F1] rounded-xl p-3 border border-[#E5E0D5]">
+            <div><p class="text-stone-500">{% trans "Energy" %}</p><p class="font-bold">{{ selected_food.calories_100g|default:"-" }} kcal</p></div>
+            <div><p class="text-stone-500">{% trans "Protein" %}</p><p class="font-bold">{{ selected_food.protein_100g|default:"-" }} g</p></div>
+            <div><p class="text-stone-500">{% trans "Sugar" %}</p><p class="font-bold">{{ selected_food.sugars_100g|default:"-" }} g</p></div>
+            <div><p class="text-stone-500">{% trans "Salt" %}</p><p class="font-bold">{{ selected_food.salt_100g|default:"-" }} g</p></div>
+          </div>
+
+          <form method="get" class="pt-1">
+            {% if selected_child %}<input type="hidden" name="child" value="{{ selected_child.id }}">{% endif %}
+            <input type="hidden" name="barcode" value="{{ barcode }}">
+            <input type="hidden" name="ai_food" value="{{ selected_food.name }}">
+            <button type="submit" class="w-full rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] text-[#1C2421] font-bold text-xs py-2.5 border border-[#DED8CA]">
+              {% trans "Ask AI about this food & healthier options" %}
+            </button>
+          </form>
         </div>
-      {% endfor %}
+      {% endif %}
+
+      {% if evaluated_results %}
+        <div class="space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wide text-stone-700">{% trans "Search Results (per 100g)" %}</h2>
+          {% for item in evaluated_results %}
+            <div class="nc-card p-4 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-sm text-[#1C2421]">{{ item.food.name }}</h3>
+                  {% if item.food.brand %}<p class="text-xs text-stone-500">{{ item.food.brand }}</p>{% endif %}
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-extrabold {% if item.fit.color == 'green' %}bg-emerald-100 text-emerald-900{% elif item.fit.color == 'yellow' %}bg-amber-100 text-amber-900{% else %}bg-red-100 text-red-900{% endif %}">
+                  <span class="w-2 h-2 rounded-full {% if item.fit.color == 'green' %}bg-emerald-600{% elif item.fit.color == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"></span>
+                  {{ item.fit.label }}
+                </span>
+              </div>
+              <p class="text-xs text-stone-700">{{ item.fit.message }}</p>
+              <p class="text-[11px] text-stone-500">
+                {% trans "Energy:" %} {{ item.food.calories_100g|default:"-" }} kcal ·
+                {% trans "Protein:" %} {{ item.food.protein_100g|default:"-" }}g ·
+                {% trans "Sugar:" %} {{ item.food.sugars_100g|default:"-" }}g ·
+                {% trans "Salt:" %} {{ item.food.salt_100g|default:"-" }}g
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if not selected_food and not evaluated_results and not ai_advice and not error_msg %}
+        <div class="nc-card p-6 border-dashed border-[#D5CFC2] space-y-3">
+          <h2 class="text-sm font-extrabold text-[#1C2421]">{% trans "How Color Ratings Work" %}</h2>
+          <div class="space-y-2 text-xs text-stone-700">
+            <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span><span><strong>{% trans "Green:" %}</strong> {% trans "Low sugar and salt, fits your child's age." %}</span></p>
+            <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span><span><strong>{% trans "Yellow:" %}</strong> {% trans "Moderate sugar/salt or missing nutrition details — give rarely." %}</span></p>
+            <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span><span><strong>{% trans "Red:" %}</strong> {% trans "Too much sugar/salt, honey under 1 year, or ultra-processed snack." %}</span></p>
+          </div>
+        </div>
+      {% endif %}
     </div>
-  {% endif %}
+  </div>
 </section>
 {% endblock %}
 

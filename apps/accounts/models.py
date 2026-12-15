@@ -121,3 +121,48 @@ class Child(models.Model):
                 "months": rem_months,
             }
         return _("%(years)d years") % {"years": years}
+
+
+class Milestone(models.Model):
+    """Age-based child developmental milestone (RBSK / WHO)."""
+
+    CATEGORY_CHOICES = [
+        ("motor", _("Movement")),
+        ("speech", _("Talking & Listening")),
+        ("social", _("Smiling & Play")),
+    ]
+
+    title = models.CharField(_("milestone"), max_length=160)
+    age_months = models.PositiveIntegerField(_("typical age (months)"))
+    category = models.CharField(
+        _("area"), max_length=20, choices=CATEGORY_CHOICES, default="motor"
+    )
+    tip = models.CharField(_("simple tip for parents"), max_length=255, blank=True)
+
+    class Meta:
+        ordering = ["age_months", "id"]
+        verbose_name = _("milestone")
+        verbose_name_plural = _("milestones")
+
+    def __str__(self):
+        return f"{self.age_months}m - {self.title}"
+
+
+class ChildMilestone(models.Model):
+    """Tracks milestones achieved by a child."""
+
+    child = models.ForeignKey(
+        Child, on_delete=models.CASCADE, related_name="achieved_milestones"
+    )
+    milestone = models.ForeignKey(
+        Milestone, on_delete=models.CASCADE, related_name="child_records"
+    )
+    achieved_date = models.DateField(default=date.today)
+
+    class Meta:
+        unique_together = ("child", "milestone")
+        verbose_name = _("child milestone")
+        verbose_name_plural = _("child milestones")
+
+    def __str__(self):
+        return f"{self.child.name} - {self.milestone.title}"
