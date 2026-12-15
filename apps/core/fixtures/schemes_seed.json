@@ -1,0 +1,74 @@
+[
+  {
+    "model": "core.governmentscheme",
+    "pk": 1,
+    "fields": {
+      "name": "Janani Shishu Suraksha Karyakram",
+      "short_code": "JSSK",
+      "target_group": "Pregnant women and sick infants up to 1 year old",
+      "benefit_summary": "100% free hospital delivery, free medicines, free blood/lab tests, free diet during stay, and free 108 ambulance transport between home and government hospital.",
+      "where_to_get": "Nearest PHC, CHC, or Government Hospital",
+      "documents_needed": "MCP (Mother-Child Protection) card or Aadhaar if available"
+    }
+  },
+  {
+    "model": "core.governmentscheme",
+    "pk": 2,
+    "fields": {
+      "name": "Poshan Abhiyaan / Anganwadi Take-Home Ration",
+      "short_code": "POSHAN",
+      "target_group": "Children 6 months to 6 years, pregnant and breastfeeding mothers",
+      "benefit_summary": "Free nutritious Take-Home Ration (THR) packets for babies 6m–3y, hot cooked meals at Anganwadi for 3–6y, and monthly weight/height growth monitoring.",
+      "where_to_get": "Nearest Anganwadi Centre",
+      "documents_needed": "Child's birth date / MCP card & parent Aadhaar"
+    }
+  },
+  {
+    "model": "core.governmentscheme",
+    "pk": 3,
+    "fields": {
+      "name": "Rashtriya Bal Swasthya Karyakram",
+      "short_code": "RBSK",
+      "target_group": "All children from birth to 18 years",
+      "benefit_summary": "Free regular health screening at Anganwadis and government schools, plus free treatment and surgery for birth defects, vitamin deficiencies, and developmental delays.",
+      "where_to_get": "Anganwadi Centre, Govt. School, or District Early Intervention Centre (DEIC)",
+      "documents_needed": "MCP card or school ID"
+    }
+  },
+  {
+    "model": "core.governmentscheme",
+    "pk": 4,
+    "fields": {
+      "name": "Pradhan Mantri Matru Vandana Yojana",
+      "short_code": "PMMVY",
+      "target_group": "Pregnant and breastfeeding mothers (first and second girl child)",
+      "benefit_summary": "Direct cash support (₹5,000 for first child) sent to the mother's bank account in instalments to help with nutritious food and rest.",
+      "where_to_get": "Anganwadi Centre or ASHA worker",
+      "documents_needed": "MCP card, Aadhaar, and mother's bank passbook"
+    }
+  },
+  {
+    "model": "core.governmentscheme",
+    "pk": 5,
+    "fields": {
+      "name": "Universal Immunisation Programme",
+      "short_code": "UIP",
+      "target_group": "All infants, children, and pregnant mothers",
+      "benefit_summary": "100% free vaccines (BCG, Polio, Pentavalent, Rotavirus, PCV, Measles-Rubella, Vitamin A, DPT) protecting against 12 life-threatening diseases.",
+      "where_to_get": "Nearest Anganwadi, Village Health & Nutrition Day (VHND), or PHC",
+      "documents_needed": "MCP / Immunisation card"
+    }
+  },
+  {
+    "model": "core.governmentscheme",
+    "pk": 6,
+    "fields": {
+      "name": "Anemia Mukt Bharat (Free IFA & Deworming)",
+      "short_code": "AMB",
+      "target_group": "Children 6 months to 5 years and mothers",
+      "benefit_summary": "Free Iron and Folic Acid (IFA) syrup/tablets twice a week and free Albendazole deworming tablets every 6 months to prevent weakness and anemia.",
+      "where_to_get": "ASHA worker, Anganwadi Centre, or PHC",
+      "documents_needed": "No documents required"
+    }
+  }
+]

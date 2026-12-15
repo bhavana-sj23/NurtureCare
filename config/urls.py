@@ -30,6 +30,7 @@ urlpatterns = [
         name="pwa_sw",
     ),
     path("", include("apps.accounts.urls")),
+    path("", include("apps.core.urls")),
     path("vaccines/", include("apps.vaccines.urls")),
     path("nutrition/", include("apps.nutrition.urls")),
     path("clinics/", include("apps.clinics.urls")),

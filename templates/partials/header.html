@@ -14,25 +14,33 @@
     </a>
 
     <!-- Desktop Pill Navigation -->
-    <nav class="hidden md:flex items-center gap-1 rounded-full bg-[#F4F0E8] p-1 border border-[#E5E0D5] text-xs sm:text-sm font-semibold">
+    <nav class="hidden lg:flex items-center gap-1 rounded-full bg-[#F4F0E8] p-1 border border-[#E5E0D5] text-xs font-semibold">
       <a href="{% url 'accounts:home' %}"
-         class="px-4 py-1.5 rounded-full transition {% if ns == 'accounts' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
+         class="px-3.5 py-1.5 rounded-full transition {% if ns == 'accounts' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
         {% trans "Home" %}
       </a>
       <a href="{% if user.is_authenticated %}{% url 'vaccines:index' %}{% else %}{% url 'accounts:login' %}{% endif %}"
-         class="px-4 py-1.5 rounded-full transition {% if ns == 'vaccines' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
+         class="px-3.5 py-1.5 rounded-full transition {% if ns == 'vaccines' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
         {% trans "Vaccines" %}
       </a>
       <a href="{% url 'nutrition:index' %}"
-         class="px-4 py-1.5 rounded-full transition {% if ns == 'nutrition' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
+         class="px-3.5 py-1.5 rounded-full transition {% if ns == 'nutrition' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
         {% trans "Food" %}
       </a>
       <a href="{% url 'clinics:index' %}"
-         class="px-4 py-1.5 rounded-full transition {% if ns == 'clinics' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
+         class="px-3.5 py-1.5 rounded-full transition {% if ns == 'clinics' and request.resolver_match.url_name != 'janaushadhi' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
         {% trans "Clinics" %}
       </a>
+      <a href="{% url 'clinics:janaushadhi' %}"
+         class="px-3.5 py-1.5 rounded-full transition {% if request.resolver_match.url_name == 'janaushadhi' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
+        {% trans "Janaushadhi" %}
+      </a>
+      <a href="{% url 'core:schemes' %}"
+         class="px-3.5 py-1.5 rounded-full transition {% if ns == 'core' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
+        {% trans "Govt. Schemes" %}
+      </a>
       <a href="{% url 'remedies:list' %}"
-         class="px-4 py-1.5 rounded-full transition {% if ns == 'remedies' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
+         class="px-3.5 py-1.5 rounded-full transition {% if ns == 'remedies' %}bg-white text-[#0F5C4D] font-bold shadow-xs{% else %}text-stone-600 hover:text-[#1C2421]{% endif %}">
         {% trans "Remedies" %}
       </a>
     </nav>

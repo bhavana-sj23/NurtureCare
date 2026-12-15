@@ -179,12 +179,12 @@
     </div>
   </section>
 
-  <!-- More Tools Strip (Food Scanner, Meal Planner, ASHA & Helplines) -->
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <!-- More Tools Strip (Food Scanner, Meal Planner, ASHA & Helplines, Govt. Schemes) -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
     <a href="{% url 'nutrition:scan' %}" class="nc-card nc-card-interactive p-4 flex items-center justify-between gap-3">
       <div>
         <p class="font-extrabold text-sm text-[#1C2421]">{% trans "Food & Barcode Check" %}</p>
-        <p class="text-xs text-stone-600 mt-0.5">{% trans "Scan packet barcodes or ask AI about any food" %}</p>
+        <p class="text-xs text-stone-600 mt-0.5">{% trans "Scan packet barcodes or ask AI" %}</p>
       </div>
       <span class="text-[#0F5C4D] font-bold text-sm shrink-0">→</span>
     </a>
@@ -192,15 +192,23 @@
     <a href="{% url 'nutrition:meal_planner' %}" class="nc-card nc-card-interactive p-4 flex items-center justify-between gap-3">
       <div>
         <p class="font-extrabold text-sm text-[#1C2421]">{% trans "Daily Meal Planner" %}</p>
-        <p class="text-xs text-stone-600 mt-0.5">{% trans "1-day Indian meal ideas from home ingredients" %}</p>
+        <p class="text-xs text-stone-600 mt-0.5">{% trans "1-day meals from home food" %}</p>
       </div>
       <span class="text-[#0F5C4D] font-bold text-sm shrink-0">→</span>
     </a>
 
     <a href="{% url 'clinics:helplines' %}" class="nc-card nc-card-interactive p-4 flex items-center justify-between gap-3">
       <div>
-        <p class="font-extrabold text-sm text-[#1C2421]">{% trans "ASHA & Helplines (108 / 104 / 1098)" %}</p>
-        <p class="text-xs text-stone-600 mt-0.5">{% trans "One-tap emergency numbers & saved centres" %}</p>
+        <p class="font-extrabold text-sm text-[#1C2421]">{% trans "ASHA & Helplines" %}</p>
+        <p class="text-xs text-stone-600 mt-0.5">{% trans "108 / 104 / 1098 & saved centres" %}</p>
+      </div>
+      <span class="text-[#0F5C4D] font-bold text-sm shrink-0">→</span>
+    </a>
+
+    <a href="{% url 'core:schemes' %}" class="nc-card nc-card-interactive p-4 flex items-center justify-between gap-3">
+      <div>
+        <p class="font-extrabold text-sm text-[#1C2421]">{% trans "Free Govt. Schemes" %}</p>
+        <p class="text-xs text-stone-600 mt-0.5">{% trans "JSSK, Poshan, RBSK & PMMVY" %}</p>
       </div>
       <span class="text-[#0F5C4D] font-bold text-sm shrink-0">→</span>
     </a>

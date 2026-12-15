@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Janaushadhi Kendras" %} - NurtureCare{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-extrabold text-[#1C2421]">{% trans "Janaushadhi Kendra Finder" %}</h1>
+      <p class="text-xs sm:text-sm text-stone-600">{% trans "Find nearby Pradhan Mantri Bhartiya Janaushadhi Kendras for 50%–90% cheaper quality generic medicines." %}</p>
+    </div>
+    <a href="{% url 'core:schemes' %}"
+       class="rounded-xl bg-[#EFECE4] hover:bg-[#E5E0D5] px-3.5 py-2 text-xs font-bold text-[#1C2421] border border-[#DED8CA]">
+      {% trans "Govt. Schemes" %}
+    </a>
+  </div>
+
+  <!-- GPS + Manual Search -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+    <button type="button" onclick="findJanaushadhi()"
+            class="md:col-span-5 rounded-xl bg-[#0F5C4D] hover:bg-[#0B463A] text-white font-bold text-sm sm:text-base py-3.5 px-5 flex items-center justify-center gap-2">
+      <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/>
+        <circle cx="12" cy="10" r="2.5"/>
+      </svg>
+      <span>{% trans "Find Near Me" %}</span>
+    </button>
+
+    <form onsubmit="searchJanaushadhi(event)" class="md:col-span-7 flex gap-2">
+      <input id="ja-place-input" type="text"
+             placeholder="{% trans 'Or enter village, town, area, or PIN code...' %}"
+             class="flex-1 min-w-0 rounded-xl border border-[#DED8CA] bg-white px-3.5 py-3 text-sm">
+      <button type="submit"
+              class="rounded-xl bg-[#1C2421] hover:bg-stone-800 text-white font-bold text-sm px-5 py-3 shrink-0">
+        {% trans "Search" %}
+      </button>
+    </form>
+  </div>
+
+  <p id="ja-status" class="text-xs font-medium text-stone-600 text-center">
+    {% trans "Use GPS or enter your town/PIN code to find nearby Janaushadhi Kendras and pharmacies." %}
+  </p>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div id="ja-map" class="lg:col-span-7 w-full h-80 lg:h-[440px] rounded-2xl border border-[#DED8CA] z-10"></div>
+
+    <div id="ja-list" class="lg:col-span-5 space-y-2.5">
+      <div class="nc-card p-5 bg-[#ECF8F2] border-[#C6DFD7] space-y-2.5">
+        <h2 class="text-sm font-extrabold text-[#0F5C4D]">{% trans "About Janaushadhi Kendras" %}</h2>
+        <p class="text-xs text-stone-700 leading-relaxed">
+          {% trans "Government-approved generic medicine stores offering ORS packets, iron/calcium syrups, antibiotics, and everyday medicines at 50%–90% lower prices." %}
+        </p>
+        <a href="https://janaushadhi.gov.in/KendraDetails.aspx" target="_blank" rel="noopener"
+           class="inline-block rounded-xl bg-[#0F5C4D] text-white font-bold text-xs px-4 py-2.5">
+          {% trans "Official Govt. Kendra List" %} →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  var jaMap = L.map("ja-map").setView([20.5937, 78.9629], 5);
+  L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap France &copy; OpenStreetMap"
+  }).addTo(jaMap);
+  var jaMarkers = L.layerGroup().addTo(jaMap);
+
+  function findJanaushadhi() {
+    var statusEl = document.getElementById("ja-status");
+    if (!navigator.geolocation) {
+      statusEl.textContent = "GPS is not supported on this browser.";
+      return;
+    }
+    statusEl.textContent = "Getting your location...";
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = pos.coords.latitude;
+        var lng = pos.coords.longitude;
+        jaMap.setView([lat, lng], 13);
+        jaMarkers.clearLayers();
+        L.marker([lat, lng]).addTo(jaMarkers).bindPopup("You are here").openPopup();
+        fetchJanaushadhi("/clinics/janaushadhi/nearby/?lat=" + lat + "&lng=" + lng);
+      },
+      function () {
+        statusEl.textContent = "Location permission denied. Try searching by town or PIN code.";
+      },
+      { enableHighAccuracy: false, timeout: 10000 }
+    );
+  }
+
+  function searchJanaushadhi(event) {
+    event.preventDefault();
+    var q = (document.getElementById("ja-place-input").value || "").trim();
+    var statusEl = document.getElementById("ja-status");
+    if (!q) {
+      statusEl.textContent = "Please enter a village, town, area, or PIN code.";
+      return;
+    }
+    statusEl.textContent = "Searching near '" + q + "'...";
+    fetchJanaushadhi("/clinics/janaushadhi/nearby/?q=" + encodeURIComponent(q), true);
+  }
+
+  function fetchJanaushadhi(url, recenter) {
+    var statusEl = document.getElementById("ja-status");
+    fetch(url)
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          statusEl.textContent = res.data.error || "Place not found.";
+          return;
+        }
+        if (recenter && res.data.location) {
+          var loc = res.data.location;
+          jaMap.setView([loc.lat, loc.lng], 13);
+          jaMarkers.clearLayers();
+          L.marker([loc.lat, loc.lng]).addTo(jaMarkers).bindPopup(loc.label).openPopup();
+        }
+        renderJanaushadhi(res.data.centres || []);
+      })
+      .catch(function () {
+        statusEl.textContent = "Could not reach map server. Check your internet or use the official link.";
+      });
+  }
+
+  function renderJanaushadhi(centres) {
+    var statusEl = document.getElementById("ja-status");
+    var listEl = document.getElementById("ja-list");
+    listEl.innerHTML = "";
+    if (!centres.length) {
+      statusEl.textContent = "No pharmacies found nearby on OpenStreetMap. Try the official govt. locator.";
+      return;
+    }
+    statusEl.textContent = "Found " + centres.length + " centres/pharmacies nearby:";
+    var bounds = L.latLngBounds([]);
+    centres.forEach(function (c, idx) {
+      L.circleMarker([c.lat, c.lng], {
+        radius: 8,
+        color: c.is_janaushadhi ? "#0F5C4D" : "#1D4ED8",
+        fillColor: c.is_janaushadhi ? "#10B981" : "#60A5FA",
+        fillOpacity: 0.9,
+        weight: 2
+      }).addTo(jaMarkers).bindPopup("<b>" + c.name + "</b><br>" + c.distance_km + " km");
+      if (idx < 5) bounds.extend([c.lat, c.lng]);
+
+      var mapsUrl = "https://www.google.com/maps/dir/?api=1&destination=" + c.lat + "," + c.lng;
+      var badgeCls = c.is_janaushadhi ? "bg-[#ECF8F2] text-[#0F5C4D] border border-[#C6DFD7]" : "bg-[#F4F0E8] text-stone-700";
+      var card = document.createElement("div");
+      card.className = "nc-card p-4 space-y-2";
+      card.innerHTML =
+        '<div class="flex items-start justify-between gap-2">' +
+          '<div>' +
+            '<h3 class="font-extrabold text-sm text-[#1C2421]">' + c.name + '</h3>' +
+            '<p class="text-xs text-stone-600">' + c.type + (c.address ? " · " + c.address : "") + '</p>' +
+          '</div>' +
+          '<span class="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-bold ' + badgeCls + '">' +
+            c.distance_km + ' km · ' + c.travel_time +
+          '</span>' +
+        '</div>' +
+        '<a href="' + mapsUrl + '" target="_blank" rel="noopener" class="block text-center rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold py-2.5 text-xs">Get Directions</a>';
+      listEl.appendChild(card);
+    });
+    if (bounds.isValid()) {
+      jaMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+    }
+  }
+</script>
+{% endblock %}

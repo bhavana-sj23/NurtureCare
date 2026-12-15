@@ -87,3 +87,17 @@ class ClinicsTests(TestCase):
                 parent=parent, name="Bagalagunte PHC", role="phc"
             ).exists()
         )
+
+    def test_janaushadhi_page_and_api(self):
+        resp = self.client.get(reverse("clinics:janaushadhi"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Janaushadhi")
+
+        with patch(
+            "apps.clinics.views._geocode_place",
+            return_value=(13.052, 77.512, "Bagalagunte, Bengaluru"),
+        ):
+            api_resp = self.client.get(
+                reverse("clinics:janaushadhi_api") + "?q=Bagalagunte"
+            )
+            self.assertEqual(api_resp.status_code, 200)

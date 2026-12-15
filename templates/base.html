@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen flex flex-col pb-20 md:pb-0 antialiased overflow-x-hidden">
+<body class="min-h-screen flex flex-col pb-20 lg:pb-0 antialiased overflow-x-hidden">
 
   <!-- Offline Banner -->
   <div id="offline-banner" class="hidden bg-amber-100 border-b border-amber-300 text-amber-950 text-center text-xs font-semibold py-2 px-4">
@@ -45,7 +45,7 @@
 
   <!-- Bottom Navigation Bar (Mobile Only) -->
   {% with ns=request.resolver_match.namespace %}
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5E0D5]">
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5E0D5]">
     <div class="max-w-lg mx-auto grid grid-cols-5 text-center text-[11px] font-semibold">
       <a href="{% url 'accounts:home' %}"
          class="flex flex-col items-center justify-center py-2.5 px-1 {% if ns == 'accounts' %}text-[#0F5C4D] font-bold{% else %}text-stone-600 hover:text-stone-900{% endif %}">

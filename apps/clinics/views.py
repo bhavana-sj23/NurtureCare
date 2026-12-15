@@ -316,3 +316,87 @@ def delete_contact_view(request, contact_id):
     contact.delete()
     messages.info(request, _("Contact removed."))
     return redirect("clinics:helplines")
+
+
+def janaushadhi_view(request):
+    """Render the Janaushadhi Kendra (affordable generic medicine) finder page."""
+    return render(request, "clinics/janaushadhi.html")
+
+
+def janaushadhi_nearby_api(request):
+    """Find nearby Janaushadhi Kendras & pharmacies within 12 km via OSM."""
+    query = request.GET.get("q", "").strip()
+    location_label = "Your location"
+
+    if query:
+        geo = _geocode_place(query)
+        if not geo:
+            return JsonResponse(
+                {"error": "Could not find that place. Try a nearby town or PIN code."},
+                status=404,
+            )
+        lat, lng, location_label = geo
+    else:
+        try:
+            lat = float(request.GET.get("lat", ""))
+            lng = float(request.GET.get("lng", ""))
+        except ValueError:
+            return JsonResponse({"error": "Invalid coordinates."}, status=400)
+
+    delta = 0.12  # ~13 km
+    viewbox = f"{lng - delta},{lat + delta},{lng + delta},{lat - delta}"
+    results = []
+    seen = set()
+
+    for term in ("Janaushadhi", "Jan Aushadhi", "pharmacy"):
+        try:
+            resp = requests.get(
+                NOMINATIM_URL,
+                params={
+                    "q": term,
+                    "format": "json",
+                    "viewbox": viewbox,
+                    "bounded": 1,
+                    "limit": 12,
+                },
+                headers=OSM_HEADERS,
+                timeout=10,
+            )
+            if resp.status_code != 200:
+                continue
+            for place in resp.json():
+                c_lat = float(place["lat"])
+                c_lng = float(place["lon"])
+                key = (round(c_lat, 4), round(c_lng, 4))
+                if key in seen:
+                    continue
+                seen.add(key)
+                display = place.get("display_name", "")
+                name = place.get("name") or display.split(",")[0] or "Pharmacy"
+                dist = _haversine_km(lat, lng, c_lat, c_lng)
+                if dist > 15:
+                    continue
+                is_ja = "aushadhi" in name.lower() or "aushadhi" in display.lower()
+                results.append(
+                    {
+                        "name": name,
+                        "type": "Janaushadhi Kendra" if is_ja else "Medical Store / Pharmacy",
+                        "is_janaushadhi": is_ja,
+                        "lat": c_lat,
+                        "lng": c_lng,
+                        "distance_km": dist,
+                        "travel_time": _estimate_travel_time(dist),
+                        "address": ", ".join(display.split(",")[1:3]).strip(),
+                    }
+                )
+        except Exception:
+            continue
+
+    # Sort Janaushadhi Kendras first, then by distance
+    results.sort(key=lambda x: (not x["is_janaushadhi"], x["distance_km"]))
+    return JsonResponse(
+        {
+            "location": {"lat": lat, "lng": lng, "label": location_label},
+            "centres": results[:20],
+        }
+    )
