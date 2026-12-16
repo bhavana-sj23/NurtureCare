@@ -159,5 +159,5 @@ VISION_API_URL = (
 ).strip()
 VISION_API_MODEL = (
     os.environ.get("VISION_API_MODEL")
-    or ("gemini-3.1-flash-lite-preview" if VISION_API_KEY else "")
+    or ("gemini-3.5-flash-lite" if VISION_API_KEY else "")
 ).strip()

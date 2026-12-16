@@ -3,13 +3,25 @@
 import base64
 import json
 import re
+from urllib.parse import quote, urlsplit
 
 import requests
 from django.conf import settings
 from django.utils.translation import gettext as _
+from PIL import Image
 
 OFF_TIMEOUT = 8
 OFF_HEADERS = {"User-Agent": "NurtureCare/1.0 (child-health-guide)"}
+GOOGLE_API_HOST = "generativelanguage.googleapis.com"
+PHOTO_TYPES = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}
+FOOD_NUTRIENTS = (
+    "calories_100g", "protein_100g", "carbs_100g", "fat_100g",
+    "sugars_100g", "salt_100g",
+)
+
+
+class AIServiceError(ValueError):
+    """An AI error with a message safe to display to the user."""
 
 
 def search_open_food_facts(query: str) -> list[dict]:
@@ -68,59 +80,44 @@ def _normalize_off_product(product: dict) -> dict:
 
 
 def analyze_food_photo_with_vision(uploaded_file) -> dict:
-    """Send a home-cooked food photo to the configured Vision AI API."""
-    api_url = settings.VISION_API_URL
-    api_key = settings.VISION_API_KEY
-    model = settings.VISION_API_MODEL or "gpt-4o-mini"
+    """Identify food in a validated upload and return estimates per 100 g."""
+    if uploaded_file is None:
+        raise AIServiceError(_("Choose a food photo to upload."))
+    if uploaded_file.size > 5 * 1024 * 1024:
+        raise AIServiceError(_("Choose a food photo that is 5 MB or smaller."))
 
-    if not api_url or not api_key:
-        raise ValueError(
-            _(
-                "Photo AI is not configured yet. Set VISION_API_URL and VISION_API_KEY in .env."
-            )
-        )
+    try:
+        with Image.open(uploaded_file, formats=list(PHOTO_TYPES)) as image:
+            mime = PHOTO_TYPES[image.format]
+            image.verify()
+    except (OSError, SyntaxError, Image.DecompressionBombError):
+        raise AIServiceError(_("Upload a valid JPEG, PNG, or WebP food photo.")) from None
 
-    image_bytes = uploaded_file.read()
-    b64 = base64.b64encode(image_bytes).decode("ascii")
-    mime = getattr(uploaded_file, "content_type", None) or "image/jpeg"
-
+    uploaded_file.seek(0)
+    encoded_image = base64.b64encode(uploaded_file.read()).decode("ascii")
     prompt = (
-        "Identify the Indian home-cooked food in this photo and estimate approximate "
-        "nutrition per 100g. Reply ONLY as JSON with keys: "
-        '{"name": str, "calories_100g": number, "protein_100g": number, '
-        '"carbs_100g": number, "fat_100g": number, "sugars_100g": number, '
-        '"salt_100g": number, "ingredients": str}.'
+        "Identify the most prominent food in this photo. If you cannot identify a "
+        "food, set name to null. Estimate nutrition per 100 grams for the identified "
+        "food. Use null for any value you cannot estimate. Reply as a single JSON "
+        "object with name (string or null) and these numeric or null keys: "
+        + ", ".join(FOOD_NUTRIENTS)
+        + ". Use kilocalories for calories and grams for the other values."
     )
+    content = _generate_ai_content(prompt, 800, image=(mime, encoded_image))
+    content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content, flags=re.IGNORECASE)
+    try:
+        result = json.loads(content)
+        name = result.get("name")
+    except (ValueError, AttributeError):
+        raise AIServiceError(_("AI could not read that photo. Try another image.")) from None
+    if not isinstance(name, str) or not name.strip():
+        raise AIServiceError(_("No food could be identified. Try a clearer food photo."))
 
-    payload = {
-        "model": model,
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": prompt},
-                    {
-                        "type": "image_url",
-                        "image_url": {"url": f"data:{mime};base64,{b64}"},
-                    },
-                ],
-            }
-        ],
-        "max_tokens": 300,
-    }
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    resp = requests.post(api_url, json=payload, headers=headers, timeout=20)
-    resp.raise_for_status()
-    content = resp.json()["choices"][0]["message"]["content"].strip()
-    # Strip optional markdown code fences
-    if content.startswith("```"):
-        content = content.strip("`").lstrip("json").strip()
-    parsed = json.loads(content)
-    parsed["is_approximate"] = True
-    return parsed
+    food = {"name": name.strip(), "is_approximate": True}
+    for nutrient in FOOD_NUTRIENTS:
+        value = result.get(nutrient)
+        food[nutrient] = value if type(value) in (int, float) and 0 <= value <= 1000 else None
+    return food
 
 
 def evaluate_food_for_age(food: dict, age_months: float) -> dict:
@@ -220,77 +217,84 @@ def evaluate_food_for_age(food: dict, age_months: float) -> dict:
 
 
 def _call_gemini_text(prompt: str, max_tokens: int = 450) -> str:
-    """Call Gemini native generateContent API (or OpenAI-compatible fallback)."""
+    return _clean_plain_text(_generate_ai_content(prompt, max_tokens))
+
+
+def _generate_ai_content(prompt: str, max_tokens: int, image=None) -> str:
     api_key = settings.VISION_API_KEY
     api_url = settings.VISION_API_URL
-    model = settings.VISION_API_MODEL or "gemini-2.5-flash"
+    model = settings.VISION_API_MODEL
 
     if not api_key:
-        raise ValueError(
-            _("AI is not configured yet. Add GEMINI_API_KEY in .env.")
-        )
+        raise AIServiceError(_("AI is not configured yet. Add GEMINI_API_KEY in .env."))
 
-    # Use native Gemini REST API for Gemini keys / Google endpoints
-    if api_key.startswith(("AIza", "AQ.")) or not api_url or "generativelanguage.googleapis.com" in api_url:
-        models_to_try = [model]
-        for fallback in ("gemini-3.1-flash-lite-preview", "gemini-flash-latest"):
-            if fallback not in models_to_try:
-                models_to_try.append(fallback)
-
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"maxOutputTokens": max_tokens},
-        }
-        last_resp = None
-        for m in models_to_try:
-            native_url = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/"
-                f"{m}:generateContent"
-            )
-            try:
-                resp = requests.post(
-                    native_url,
-                    params={"key": api_key},
-                    json=payload,
-                    timeout=45,
+    try:
+        use_gemini = not api_url or urlsplit(api_url).hostname == GOOGLE_API_HOST
+    except ValueError:
+        raise AIServiceError(_("The AI service URL is invalid.")) from None
+    try:
+        if use_gemini:
+            parts = [{"text": prompt}]
+            config = {"maxOutputTokens": max_tokens}
+            if image:
+                mime, data = image
+                parts.append({"inlineData": {"mimeType": mime, "data": data}})
+                config["responseMimeType"] = "application/json"
+            payload = {"contents": [{"parts": parts}], "generationConfig": config}
+            model = model or "gemini-3.5-flash-lite"
+            for candidate in dict.fromkeys((model, "gemini-flash-latest")):
+                url = (
+                    f"https://{GOOGLE_API_HOST}/v1beta/models/"
+                    f"{quote(candidate, safe='')}:generateContent"
                 )
-            except requests.exceptions.Timeout:
-                continue
-            except requests.exceptions.RequestException as exc:
-                raise ValueError(
-                    _("Could not reach AI service. Please check your internet connection.")
-                ) from exc
+                response = requests.post(
+                    url, json=payload, headers={"x-goog-api-key": api_key},
+                    timeout=30, allow_redirects=False,
+                )
+                if response.status_code not in (404, 503):
+                    break
+        else:
+            content = prompt
+            if image:
+                mime, data = image
+                content = [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{data}"}},
+                ]
+            payload = {
+                "model": model or "gpt-4o-mini",
+                "messages": [{"role": "user", "content": content}],
+                "max_tokens": max_tokens,
+            }
+            response = requests.post(
+                api_url, json=payload, headers={"Authorization": f"Bearer {api_key}"},
+                timeout=30, allow_redirects=False,
+            )
+    except requests.Timeout:
+        raise AIServiceError(_("AI took too long to respond. Please try again.")) from None
+    except requests.RequestException:
+        raise AIServiceError(_("Could not reach the AI service. Please try again.")) from None
 
-            last_resp = resp
-            if resp.status_code == 200:
-                candidates = resp.json().get("candidates", [])
-                parts = candidates[0]["content"]["parts"]
-                text = "".join(
-                    p.get("text", "") for p in parts if not p.get("thought")
-                ).strip()
-                return _clean_plain_text(text)
-            if resp.status_code not in (404, 503):
-                resp.raise_for_status()
-        if last_resp is not None:
-            last_resp.raise_for_status()
-        raise ValueError(
-            _("AI took too long to respond on this connection. Please try again or use the Food Guide.")
-        )
+    status = response.status_code
+    if status in (401, 403):
+        raise AIServiceError(_("The AI service denied access. Check the API key settings."))
+    if status == 429:
+        raise AIServiceError(_("The AI service has reached its usage limit. Try again later."))
+    if status != 200:
+        raise AIServiceError(_("The AI service could not complete the request. Please try again."))
 
-    payload = {
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "max_tokens": max_tokens,
-    }
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    resp = requests.post(api_url, json=payload, headers=headers, timeout=20)
-    resp.raise_for_status()
-    return _clean_plain_text(
-        resp.json()["choices"][0]["message"]["content"].strip()
-    )
+    try:
+        data = response.json()
+        if use_gemini:
+            parts = data["candidates"][0]["content"]["parts"]
+            text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
+        else:
+            text = data["choices"][0]["message"]["content"]
+        if isinstance(text, str) and text.strip():
+            return text.strip()
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        pass
+    raise AIServiceError(_("AI returned no usable result. Please try again."))
 
 
 def _clean_plain_text(text: str) -> str:

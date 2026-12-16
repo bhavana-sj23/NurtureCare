@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import requests
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,6 +15,8 @@ from apps.accounts.models import Child
 from .ml_predictor import predict_growth_risk
 from .models import AgeGroup, GrowthRecord
 from .services import (
+    AIServiceError,
+    analyze_food_photo_with_vision,
     ask_ai_about_food,
     evaluate_food_for_age,
     fetch_barcode_open_food_facts,
@@ -85,7 +89,9 @@ def food_scan_view(request):
     error_msg = None
 
     try:
-        if barcode:
+        if request.method == "POST":
+            selected_food = analyze_food_photo_with_vision(request.FILES.get("food_photo"))
+        elif barcode:
             selected_food = fetch_barcode_open_food_facts(barcode)
             if not selected_food:
                 error_msg = _("No packaged food found for that barcode.")
@@ -94,12 +100,14 @@ def food_scan_view(request):
             if not search_results:
                 error_msg = _("No foods found. Try a simpler word like 'milk' or 'biscuit'.")
 
-        if ai_food:
+        if ai_food and request.method == "GET":
             ai_advice = ask_ai_about_food(ai_food, age_months)
-    except Exception as exc:
+    except AIServiceError as exc:
         error_msg = str(exc)
+    except (requests.RequestException, ValueError):
+        error_msg = _("Could not look up packaged foods right now. Please try again.")
 
-    if selected_food:
+    if selected_food and not selected_food.get("is_approximate"):
         fit_result = evaluate_food_for_age(selected_food, age_months)
 
     evaluated_results = [
@@ -160,7 +168,7 @@ def meal_planner_view(request):
         else:
             try:
                 meal_plan = generate_daily_meal_plan(ingredients, age_months)
-            except Exception as exc:
+            except ValueError as exc:
                 error_msg = str(exc)
 
     return render(

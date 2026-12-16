@@ -123,7 +123,7 @@ Edit `.env` and set your `SECRET_KEY` and `GEMINI_API_KEY` (optional, for AI Mea
 ### 3. Run Migrations & Load Seed Data
 ```powershell
 python manage.py migrate
-python manage.py loaddata uip_vaccines.json nutrition_seed.json clinics_seed.json remedies_seed.json
+python manage.py loaddata uip_vaccines.json nutrition_seed.json remedies_seed.json milestones_seed.json schemes_seed.json
 ```
 
 ### 4. Create Admin User (Optional) & Start Server

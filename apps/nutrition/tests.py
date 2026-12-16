@@ -1,11 +1,16 @@
 """Tests for nutrition guidelines, food evaluation, and WHO growth tracker."""
 
+import json
 from datetime import date, timedelta
+from io import BytesIO
 from unittest.mock import patch
 
+import requests
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from apps.accounts.models import Child
 
@@ -124,3 +129,63 @@ class NutritionAndGrowthTests(TestCase):
         resp = self.client.get(reverse("nutrition:scan") + "?ai_food=maggi")
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "homemade vegetable khichdi")
+
+    @override_settings(
+        VISION_API_KEY="fake-test-key",
+        VISION_API_URL="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        VISION_API_MODEL="gemini-3.5-flash-lite",
+    )
+    @patch("apps.nutrition.services.requests.post")
+    def test_photo_scan_upload_renders_an_estimate(self, mock_post):
+        mock_post.return_value.status_code = 200
+        mock_post.return_value.json.return_value = {
+            "candidates": [{"content": {"parts": [{"text": json.dumps({
+                "name": "Rice", "calories_100g": 130, "salt_100g": 0,
+            })}]}}],
+        }
+        photo = BytesIO()
+        Image.new("RGB", (32, 32)).save(photo, format="PNG")
+        resp = self.client.post(reverse("nutrition:scan"), {
+            "food_photo": SimpleUploadedFile("food.png", photo.getvalue(), content_type="image/png"),
+        })
+        self.assertContains(resp, "Analyze a food photo")
+        self.assertContains(resp, "Approximate")
+        self.assertContains(resp, "Nutrition estimates per 100 g")
+        self.assertContains(resp, "130 kcal")
+        self.assertContains(resp, "0 g")
+        self.assertNotContains(resp, "Good choice for this age")
+        self.assertNotContains(resp, "fake-test-key")
+
+        request = mock_post.call_args
+        self.assertTrue(request.args[0].endswith("/gemini-3.5-flash-lite:generateContent"))
+        self.assertNotIn("fake-test-key", request.args[0])
+        self.assertNotIn("params", request.kwargs)
+        self.assertEqual(request.kwargs["headers"], {"x-goog-api-key": "fake-test-key"})
+        self.assertFalse(request.kwargs["allow_redirects"])
+        parts = request.kwargs["json"]["contents"][0]["parts"]
+        self.assertEqual(parts[1]["inlineData"]["mimeType"], "image/png")
+
+    @patch("apps.nutrition.services.requests.post")
+    def test_invalid_photo_does_not_call_ai(self, mock_post):
+        resp = self.client.post(reverse("nutrition:scan"), {
+            "food_photo": SimpleUploadedFile("food.png", b"not an image", content_type="image/png"),
+        })
+        self.assertContains(resp, "Upload a valid JPEG, PNG, or WebP food photo.")
+        mock_post.assert_not_called()
+
+    @override_settings(VISION_API_KEY="fake-test-key", VISION_API_URL="")
+    @patch("apps.nutrition.services.requests.post")
+    def test_ai_errors_hide_provider_details(self, mock_post):
+        mock_post.return_value.status_code = 429
+        mock_post.return_value.json.return_value = {"error": {"message": "fake-test-key"}}
+        resp = self.client.get(reverse("nutrition:scan"), {"ai_food": "banana"})
+        self.assertContains(resp, "The AI service has reached its usage limit.")
+        self.assertNotContains(resp, "fake-test-key")
+        mock_post.return_value.json.assert_not_called()
+
+        mock_post.side_effect = requests.ConnectionError("upstream details: fake-test-key")
+        resp = self.client.post(reverse("nutrition:meal_planner"), {
+            "ingredients": "rice, dal", "age_months": 18,
+        })
+        self.assertContains(resp, "Could not reach the AI service.")
+        self.assertNotContains(resp, "fake-test-key")
