@@ -98,6 +98,7 @@ class NutritionAndGrowthTests(TestCase):
         )
         self.assertContains(get_resp, "growthChart")
         self.assertContains(get_resp, "growth-weights")
+        self.assertContains(get_resp, "Malnutrition Predictor")
 
     @patch("apps.nutrition.services._call_gemini_text", return_value="Morning: Ragi malt (half katori)")
     def test_meal_planner_view(self, _mock_ai):

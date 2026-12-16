@@ -36,12 +36,31 @@
   {% endif %}
 
   {% if latest_status %}
-    <div class="rounded-2xl p-4 border {% if latest_status.level == 'green' %}bg-emerald-50 border-emerald-300 text-emerald-950{% elif latest_status.level == 'yellow' %}bg-amber-50 border-amber-300 text-amber-950{% else %}bg-red-50 border-red-300 text-red-950{% endif %}">
-      <p class="font-extrabold text-base flex items-center gap-2">
-        <span class="inline-block w-3 h-3 rounded-full {% if latest_status.level == 'green' %}bg-emerald-600{% elif latest_status.level == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"></span>
-        <span>{{ latest_status.label }}</span>
-      </p>
-      <p class="text-xs mt-1">{{ latest_status.message }}</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="rounded-2xl p-4 border {% if latest_status.level == 'green' %}bg-emerald-50 border-emerald-300 text-emerald-950{% elif latest_status.level == 'yellow' %}bg-amber-50 border-amber-300 text-amber-950{% else %}bg-red-50 border-red-300 text-red-950{% endif %}">
+        <p class="text-[11px] font-extrabold uppercase tracking-wide opacity-75">{% trans "WHO Reference Check" %}</p>
+        <p class="font-extrabold text-base flex items-center gap-2 mt-0.5">
+          <span class="inline-block w-3 h-3 rounded-full {% if latest_status.level == 'green' %}bg-emerald-600{% elif latest_status.level == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"></span>
+          <span>{{ latest_status.label }}</span>
+        </p>
+        <p class="text-xs mt-1">{{ latest_status.message }}</p>
+      </div>
+
+      {% if ml_prediction %}
+        <div class="rounded-2xl p-4 border {% if ml_prediction.level == 'green' %}bg-emerald-50 border-emerald-300 text-emerald-950{% elif ml_prediction.level == 'yellow' %}bg-amber-50 border-amber-300 text-amber-950{% else %}bg-red-50 border-red-300 text-red-950{% endif %}">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-extrabold uppercase tracking-wide opacity-75">{% trans "Malnutrition Predictor" %}</p>
+            {% if ml_prediction.confidence %}
+              <span class="rounded-md bg-white/70 px-2 py-0.5 text-[11px] font-bold">{{ ml_prediction.confidence }}% {% trans "confidence" %}</span>
+            {% endif %}
+          </div>
+          <p class="font-extrabold text-base flex items-center gap-2 mt-0.5">
+            <span class="inline-block w-3 h-3 rounded-full {% if ml_prediction.level == 'green' %}bg-emerald-600{% elif ml_prediction.level == 'yellow' %}bg-amber-500{% else %}bg-red-600{% endif %}"></span>
+            <span>{{ ml_prediction.label }}</span>
+          </p>
+          <p class="text-xs mt-1">{{ ml_prediction.message }}</p>
+        </div>
+      {% endif %}
     </div>
   {% endif %}
 

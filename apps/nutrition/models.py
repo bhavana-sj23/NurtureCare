@@ -123,11 +123,23 @@ class GrowthRecord(models.Model):
         return round(days / 30.4375, 1)
 
     def who_status(self) -> dict:
-        """Compare weight and height with WHO -2 SD standards."""
+        """Compare weight and height with WHO -2 SD standards and plausibility."""
         age_m = self.age_months_at_record()
         min_w, min_h = _interpolate_who_cutoff(age_m)
         low_weight = self.weight_kg < min_w
         low_height = self.height_cm < min_h
+        high_weight = self.weight_kg > round(min_w * 2.4, 1)
+        high_height = self.height_cm > round(min_h * 1.35, 1)
+
+        if high_weight or high_height:
+            return {
+                "level": "yellow",
+                "label": _("Check measurement (unusually high)"),
+                "message": _(
+                    "%(w)s kg / %(h)s cm looks unusually high for %(age)s months. Please check the numbers or date of birth."
+                )
+                % {"w": self.weight_kg, "h": self.height_cm, "age": age_m},
+            }
 
         if low_weight and low_height:
             return {

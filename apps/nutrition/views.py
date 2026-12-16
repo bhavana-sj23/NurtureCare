@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.models import Child
 
+from .ml_predictor import predict_growth_risk
 from .models import AgeGroup, GrowthRecord
 from .services import (
     ask_ai_about_food,
@@ -215,6 +216,7 @@ def growth_child_view(request, child_id):
     records = child.growth_records.all()
     latest = records.first()
     latest_status = latest.who_status() if latest else None
+    ml_prediction = predict_growth_risk(latest) if latest else None
 
     chronological = list(records.order_by("recorded_date", "id"))
     chart_labels = [r.recorded_date.strftime("%d %b %y") for r in chronological]
@@ -230,6 +232,7 @@ def growth_child_view(request, child_id):
             "records": records,
             "latest": latest,
             "latest_status": latest_status,
+            "ml_prediction": ml_prediction,
             "chart_labels": chart_labels,
             "chart_weights": chart_weights,
             "chart_heights": chart_heights,
