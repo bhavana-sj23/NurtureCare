@@ -8,10 +8,11 @@ NurtureCare is designed for low-literacy users, weak internet connections, and b
 
 ## Key Features
 
-### 1. Parent Accounts, Child Profiles & Printable Health Card
+### 1. Parent Accounts, Child Profiles, Milestones & Printable Health Card
 - **Minimal-Data Auth**: Custom `ParentUser` model storing only email and PBKDF2-SHA256 hashed password ([apps/accounts/models.py](apps/accounts/models.py)).
 - **Multi-Child Dashboard**: Add, edit, and remove children with computed age display and overdue/due-soon vaccine summaries.
-- **Printable Child Health Card**: One-page summary (`/children/<id>/health-card/`) combining completed/upcoming vaccines, latest WHO growth status, and saved health contacts with a **Print / Save PDF** layout.
+- **Developmental Milestones Checklist**: Age-based checkboxes per child (`milestones_seed.json`) from 2 months to 5 years to help parents spot developmental delays early.
+- **Printable Child Health Card**: One-page summary (`/children/<id>/health-card/`) combining completed/upcoming vaccines, latest WHO growth status, milestones, and saved health contacts with a **Print / Save PDF** layout.
 
 ### 2. Vaccine Tracker & Email Reminders
 - **India UIP Schedule Fixture**: Preloaded via `uip_vaccines.json` (BCG, OPV, Hep-B, Pentavalent, Rotavirus, fIPV, PCV, Measles-Rubella, Vitamin A, DPT Boosters) marked `"Free at government centres"`.
@@ -26,20 +27,25 @@ NurtureCare is designed for low-literacy users, weak internet connections, and b
   - **Ask AI**: Plain-language safety advice and healthier home alternatives via **Google Gemini**.
 - **Daily Local Meal Planner (`/nutrition/meal-planner/`)**: Generates a 1-day, age-appropriate Indian meal plan with portion sizes from ingredients available at home (blocks fast-food/junk-food inputs).
 
-### 4. Growth Tracker & Visual Chart
-- **WHO Screening**: Records weight (kg) and height (cm) and compares them against interpolated WHO `-2 SD` standards to flag underweight, low height, or possible malnutrition.
-- **Weight Progress Chart**: Interactive Chart.js line graph showing weight trends over time.
+### 4. Growth Tracker, Visual Chart & ML Malnutrition Predictor
+- **WHO Reference Check**: Records weight (kg) and height (cm) and compares them against interpolated WHO `-2 SD` standards to flag underweight, low height, or possible malnutrition.
+- **ML Malnutrition Risk Predictor**: Integrated `MLPClassifier` neural network (`StandardScaler` + `(128, 64, 32)` ReLU pipeline in [apps/nutrition/ml_predictor.py](apps/nutrition/ml_predictor.py) & `apps/nutrition/ml/growth_risk_model.joblib`, trained in [train_growth_model_colab_who.ipynb](train_growth_model_colab_who.ipynb)) that classifies each measurement into **Healthy**, **At Risk**, or **Malnourished** with a confidence score and WHO plausibility guardrails.
+- **Weight Progress Chart**: Interactive line graph showing weight trends over time.
 
-### 5. Nearest Clinics, ASHA Contacts & Helplines
+### 5. Nearest Clinics, Janaushadhi Kendras, ASHA Contacts & Helplines
 - **GPS & Manual Search (`/clinics/`)**: Finds clinics, hospitals, and doctors within 10 km using browser GPS or manual village/town/PIN search.
 - **Resilient Map Lookup**: Queries OpenStreetMap Overpass API mirrors with a Nominatim bounded-search fallback and a verified `Clinic` offline fallback, rendered on **Leaflet.js** with Google Maps directions and estimated travel time.
+- **Janaushadhi Kendras (`/clinics/janaushadhi/`)**: Guide to government-approved generic medicine stores offering ORS packets, syrups, and essential medicines at 50%–90% lower prices.
 - **ASHA, Anganwadi & Helplines (`/clinics/helplines/`)**: One-tap `tel:` links for **108** (Ambulance), **104** (Health Helpline), and **1098** (Childline), plus saving ASHA workers, Anganwadi centres, and clinics from the map.
 
-### 6. Safe Home Remedies
+### 6. Free Govt. Child & Mother Schemes Guide
+- **Rural Benefits Directory (`/schemes/`)**: Preloaded via `schemes_seed.json` with simple, clear cards explaining free benefits at PHCs and Anganwadis—such as **JSSK** (free ambulance, delivery & infant medicines), **Poshan / Take-Home Ration**, and **RBSK** (free child health screening).
+
+### 7. Safe Home Remedies
 - **Searchable Guides (`/remedies/`)**: Covers cough, cold, mild fever, diarrhoea, and stomach ache/gas with clear age safety rules (e.g., no honey under 1 year; fever under 3 months requires a doctor immediately).
 - **Prominent Red Warning Box**: Every remedy detail page highlights *"See a doctor immediately if..."* alongside a `tel:108` call button.
 
-### 7. Accessibility, Safety & Offline PWA
+### 8. Accessibility, Safety & Offline PWA
 - **Sticky Emergency `108` Button** in the header and **Medical Disclaimer** in the footer on every page.
 - **Listen Aloud**: Built-in Web Speech API reader (`Listen` button in the header).
 - **Offline Support**: Root-scoped `/manifest.json` and `/sw.js` service worker for caching visited pages.
@@ -55,7 +61,9 @@ NurtureCare is designed for low-literacy users, weak internet connections, and b
 | **Frontend** | Django Templates, Tailwind CSS (CDN), Chart.js, `Noto Sans` |
 | **Maps & Geo** | Leaflet.js, OpenStreetMap France tiles, Overpass API, Nominatim |
 | **Food & AI** | Open Food Facts API, `html5-qrcode`, Google Gemini REST API |
-| **PWA & Voice** | Service Worker + Web App Manifest, Web Speech API |
+| **Machine Learning** | `scikit-learn` (`MLPClassifier`, `StandardScaler`, `Pipeline`), `pandas`, `joblib` (trained in Google Colab) |
+| **PWA & Voice** | Service Worker + Web App Manifest, Web Speech API, Django `i18n` (`en`, `hi`, `kn`) |
+| **Deployment** | Gunicorn, WhiteNoise |
 
 ---
 
@@ -64,10 +72,10 @@ NurtureCare is designed for low-literacy users, weak internet connections, and b
 ```text
 NurtureCare/
 ├── apps/
-│   ├── accounts/          # ParentUser, Child CRUD, Dashboard, Health Card
-│   ├── clinics/           # Nearest Clinics (Overpass/Nominatim), SavedContact, Helplines
-│   ├── core/              # Shared 404/500 error views
-│   ├── nutrition/         # AgeGroup, FoodCategory, GrowthRecord, Food Scan, AI Meal Planner
+│   ├── accounts/          # ParentUser, Child CRUD, Dashboard, Milestones, Health Card
+│   ├── clinics/           # Nearest Clinics (Overpass/Nominatim), Janaushadhi, SavedContact, Helplines
+│   ├── core/              # GovernmentScheme guide & shared 404/500 error views
+│   ├── nutrition/         # AgeGroup, FoodCategory, GrowthRecord, Food Scan, AI Meal Planner, ML Predictor
 │   ├── remedies/          # Searchable home remedies & red-flag warnings
 │   └── vaccines/          # UIP schedule, tracking, send_reminders command
 ├── config/
@@ -81,6 +89,7 @@ NurtureCare/
 ├── templates/
 │   ├── accounts/
 │   ├── clinics/
+│   ├── core/              # schemes.html
 │   ├── errors/            # 404.html, 500.html
 │   ├── nutrition/
 │   ├── partials/          # header.html, footer.html
@@ -97,6 +106,7 @@ NurtureCare/
 │   ├── base.txt
 │   ├── dev.txt
 │   └── prod.txt
+├── train_growth_model_colab_who.ipynb  # Colab notebook for MLP Malnutrition Predictor
 ├── .env.example
 ├── .gitignore
 ├── manage.py
@@ -112,18 +122,20 @@ NurtureCare/
 uv venv --python 3.12 .venv
 .venv\Scripts\activate
 uv pip install -r requirements/dev.txt
+uv pip install scikit-learn pandas joblib
 ```
+*(The extra `scikit-learn pandas joblib` packages power the ML Malnutrition Risk Predictor in `apps/nutrition/ml_predictor.py`.)*
 
 ### 2. Configure Environment Variables
 ```powershell
 copy .env.example .env
 ```
-Edit `.env` and set your `SECRET_KEY` and `GEMINI_API_KEY` (optional, for AI Meal Planner & Ask AI).
+Edit `.env` and set your `SECRET_KEY`, `GEMINI_API_KEY`, and `VISION_API_KEY` (required for AI Meal Planner, Ask AI, and Food Photo Scan).
 
 ### 3. Run Migrations & Load Seed Data
 ```powershell
 python manage.py migrate
-python manage.py loaddata uip_vaccines.json nutrition_seed.json clinics_seed.json remedies_seed.json
+python manage.py loaddata uip_vaccines.json nutrition_seed.json clinics_seed.json remedies_seed.json schemes_seed.json milestones_seed.json
 ```
 
 ### 4. Create Admin User (Optional) & Start Server
